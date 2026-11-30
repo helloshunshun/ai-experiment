@@ -33,7 +33,7 @@ https://你的用户名.github.io/ai-experiment/?study=1
 
 2. 发给【实验二】被试的正式投放链接（隐藏控制台 + 自动随机分 4 组）
 
-https://你的用户名.github.io/ai-experiment/?study=2
+https://helloshunshun.github.io/ai-experiment/?study=2
 
 
 界面效果：被试打开后同样隐藏控制台与导出面板，直接进入 1 轮热身练习 + 8 轮正式选品任务。
@@ -42,7 +42,7 @@ https://你的用户名.github.io/ai-experiment/?study=2
 
 3. 研究者自己测试、切组、看后台的【调试链接】
 
-https://你的用户名.github.io/ai-experiment/?debug=1
+https://helloshunshun.github.io/ai-experiment/?debug=1
 
 
 只要在网址后面加上 ?debug=1（或 ?admin=1），页面最顶部即会显示黑色研究者控制台，可随时点击“切换组别”体验任意实验条件、重置状态；完成全部作答后，结束页底部也会解锁“导出 CSV 数据表 / 导出全量 JSON”按钮及实时数据结构预览。
@@ -53,12 +53,12 @@ https://你的用户名.github.io/ai-experiment/?debug=1
 
 招募实验一批次时，在 Credamo 外部链接中填写：
 
-https://你的用户名.github.io/ai-experiment/?study=1
+https://helloshunshun.github.io/ai-experiment/?study=1
 
 
 招募实验二批次时，在 Credamo 外部链接中填写：
 
-https://你的用户名.github.io/ai-experiment/?study=2
+https://helloshunshun.github.io/ai-experiment/?study=2
 
 
 被试 ID 自动追踪与校验码核验：
