@@ -1,0 +1,2822 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>小淘智选 · AI 购物助手导购与决策研究平台</title>
+  <style>
+    /* ==================== 1. 基础复位与现代电商视觉系统 ==================== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      min-height: 100vh;
+      background: #F1F5F9;
+      color: #0F172A;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+    button, input, select { font-family: inherit; }
+    button { cursor: pointer; border: none; background: none; }
+    .hidden { display: none !important; }
+
+    /* 主容器：适配手机与桌面居中双端阅读 */
+    .app-shell {
+      width: 100%;
+      max-width: 720px;
+      margin: 0 auto;
+      min-height: 100vh;
+      background: #F8FAFC;
+      box-shadow: 0 0 28px rgba(15, 23, 42, 0.06);
+      padding-bottom: 48px;
+    }
+
+    /* ==================== 2. 顶部研究者调试台（正式投放 ?debug=0 自动隐藏） ==================== */
+    .researcher-bar {
+      background: #0F172A;
+      color: #F8FAFC;
+      padding: 10px 14px;
+      font-size: 12px;
+      border-bottom: 1px solid #1E293B;
+    }
+    .rb-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .rb-status { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .dot-live {
+      width: 8px; height: 8px; border-radius: 50%; background: #10B981; display: inline-block;
+    }
+    .cond-pill {
+      background: rgba(245, 158, 11, 0.16);
+      color: #FCD34D;
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 11px;
+    }
+    .rb-actions { display: flex; align-items: center; gap: 6px; }
+    .rb-btn {
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #F8FAFC;
+      background: #1E293B;
+      border: 1px solid #334155;
+    }
+    .rb-btn-blue { background: #2563EB; border-color: #3B82F6; }
+    .rb-btn-red { background: #DC2626; border-color: #EF4444; }
+    .rb-panel {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid #1E293B;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .rb-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .rb-select, .rb-input {
+      background: #1E293B;
+      color: #F8FAFC;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 5px 8px;
+      font-size: 12px;
+      flex: 1;
+      min-width: 180px;
+    }
+    .rb-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+    }
+    @media (min-width: 540px) {
+      .rb-grid-4 { grid-template-columns: repeat(4, 1fr); }
+    }
+    .rb-cond-btn {
+      text-align: left;
+      padding: 6px 8px;
+      border-radius: 8px;
+      background: #1E293B;
+      color: #CBD5E1;
+      border: 1px solid #334155;
+      font-size: 11px;
+    }
+    .rb-cond-btn.active {
+      background: rgba(249, 115, 22, 0.2);
+      border-color: #F97316;
+      color: #FFEDD5;
+      font-weight: 700;
+    }
+
+    /* ==================== 3. 通用卡片与表单组件 ==================== */
+    .page-pad { padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+    .card-box {
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+    }
+    .brand-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-logo {
+      width: 44px; height: 44px; border-radius: 14px;
+      background: linear-gradient(135deg, #FF6A00, #EE0A24);
+      color: #FFF; font-weight: 800; font-size: 18px;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .section-tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      color: #EA580C;
+      background: #FFF7ED;
+      border: 1px solid #FED7AA;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .guide-card {
+      background: #FFF7ED;
+      border: 1px solid #FED7AA;
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .guide-title { font-size: 14px; font-weight: 700; color: #9A3412; }
+    .guide-step { display: flex; align-items: flex-start; gap: 8px; font-size: 12.5px; color: #7C2D12; }
+    .step-num {
+      width: 18px; height: 18px; border-radius: 50%;
+      background: #EA580C; color: #FFF; font-size: 11px; font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; margin-top: 2px;
+    }
+
+    .primary-cta-btn {
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      color: #FFFFFF;
+      background: linear-gradient(135deg, #FF6A00, #EA580C);
+      box-shadow: 0 4px 12px rgba(234, 88, 12, 0.25);
+      transition: opacity 0.15s, transform 0.1s;
+    }
+    .primary-cta-btn:active { transform: scale(0.99); }
+    .primary-cta-btn:disabled {
+      background: #CBD5E1;
+      color: #64748B;
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+    .secondary-btn {
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #334155;
+      background: #F1F5F9;
+      border: 1px solid #CBD5E1;
+    }
+
+    /* ==================== 4. 淘宝问问风格 AI 对话区 ==================== */
+    .taobao-chat-box {
+      background: linear-gradient(180deg, #FFF7ED 0%, #FFFFFF 100%);
+      border: 1px solid #FED7AA;
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .msg-user {
+      align-self: flex-end;
+      max-width: 86%;
+      background: #FF6A00;
+      color: #FFFFFF;
+      padding: 9px 12px;
+      border-radius: 14px 14px 4px 14px;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .msg-ai-wrap {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .ai-badge-icon {
+      width: 30px; height: 30px; border-radius: 10px;
+      background: linear-gradient(135deg, #2563EB, #4F46E5);
+      color: #FFF; font-size: 11px; font-weight: 800;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .msg-ai {
+      flex: 1;
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      padding: 10px 12px;
+      border-radius: 4px 14px 14px 14px;
+      font-size: 13px;
+      color: #1E293B;
+      line-height: 1.6;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
+    }
+
+    /* ==================== 5. 2×2 电商商品卡片网格（列表隐藏硬性参数） ==================== */
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    .prod-card {
+      background: #FFFFFF;
+      border: 1.5px solid #E2E8F0;
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .prod-card.selected {
+      border-color: #FF6A00;
+      background: #FFFBF7;
+      box-shadow: 0 4px 14px rgba(255, 106, 0, 0.14);
+    }
+    .prod-card-main {
+      padding: 10px 10px 6px;
+      cursor: pointer;
+    }
+    .prod-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      margin-bottom: 6px;
+    }
+    .prod-code-tag {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: #F1F5F9;
+      color: #334155;
+    }
+    .ai-rec-badge {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: #EFF6FF;
+      color: #1D4ED8;
+      border: 1px solid #BFDBFE;
+    }
+    .prod-detail-link {
+      font-size: 11px;
+      color: #64748B;
+      font-weight: 600;
+    }
+    .prod-img-wrap {
+      height: 82px;
+      background: #F8FAFC;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 8px;
+    }
+    .prod-name {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #0F172A;
+      line-height: 1.35;
+      min-height: 34px;
+    }
+    .prod-tags-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 6px;
+    }
+    .style-pill {
+      font-size: 10px;
+      color: #475569;
+      background: #F1F5F9;
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+    .prod-card-footer {
+      padding: 8px 10px 10px;
+      border-top: 1px dashed #E2E8F0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .prod-price { font-size: 15px; font-weight: 800; color: #EE0A24; }
+    .prod-rating { font-size: 10px; color: #94A3B8; }
+    .btn-pick-mini {
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 11.5px;
+      font-weight: 700;
+      background: #FFF7ED;
+      color: #EA580C;
+      border: 1px solid #FDBA74;
+    }
+    .prod-card.selected .btn-pick-mini {
+      background: #FF6A00;
+      color: #FFFFFF;
+      border-color: #FF6A00;
+    }
+
+    /* ==================== 6. 量表与人口学表单 ==================== */
+    .likert-item {
+      padding: 12px;
+      border: 1px solid #E2E8F0;
+      border-radius: 12px;
+      background: #FAFAFA;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .likert-q { font-size: 13px; font-weight: 600; color: #1E293B; }
+    .likert-scale {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+    }
+    .likert-scale.scale-5 {
+      grid-template-columns: repeat(5, 1fr);
+    }
+    .likert-opt {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 2px;
+      border: 1px solid #CBD5E1;
+      border-radius: 8px;
+      background: #FFFFFF;
+      font-size: 11px;
+      cursor: pointer;
+      text-align: center;
+    }
+    .likert-opt input { margin-bottom: 3px; accent-color: #EA580C; }
+    .likert-opt:has(input:checked) {
+      border-color: #EA580C;
+      background: #FFF7ED;
+      color: #9A3412;
+      font-weight: 700;
+    }
+    .demo-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    .field-group { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 600; color: #334155; }
+    .field-ctrl {
+      padding: 8px 10px;
+      border: 1px solid #CBD5E1;
+      border-radius: 10px;
+      font-size: 13px;
+      background: #FFFFFF;
+      color: #0F172A;
+    }
+
+    /* ==================== 7. 仿淘宝/京东商品详情抽屉与引导反思模态框 ==================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.58);
+      z-index: 9999;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    @media (min-width: 640px) {
+      .modal-backdrop { align-items: center; padding: 16px; }
+    }
+    .drawer-sheet {
+      width: 100%;
+      max-width: 600px;
+      max-height: 88vh;
+      background: #FFFFFF;
+      border-radius: 20px 20px 0 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 -8px 30px rgba(15, 23, 42, 0.22);
+    }
+    @media (min-width: 640px) {
+      .drawer-sheet { border-radius: 20px; }
+    }
+    .drawer-header {
+      padding: 12px 16px;
+      border-bottom: 1px solid #E2E8F0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #FFFFFF;
+    }
+    .target-pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: #F1F5F9;
+      color: #475569;
+    }
+    .target-pill.active { background: #0F172A; color: #FFFFFF; }
+    .drawer-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .drawer-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: #F1F5F9;
+      padding: 4px;
+      border-radius: 10px;
+      gap: 4px;
+    }
+    .d-tab-btn {
+      padding: 7px 4px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #64748B;
+    }
+    .d-tab-btn.active {
+      background: #FFFFFF;
+      color: #EA580C;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08);
+    }
+    .spec-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+    .spec-table td {
+      padding: 9px 10px;
+      border: 1px solid #E2E8F0;
+    }
+    .spec-table td:first-child {
+      width: 34%;
+      background: #F8FAFC;
+      color: #64748B;
+      font-weight: 600;
+    }
+    .spec-table td:last-child { color: #0F172A; font-weight: 700; }
+    .drawer-footer {
+      padding: 12px 16px;
+      border-top: 1px solid #E2E8F0;
+      background: #FFFFFF;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* 引导反思弹窗 */
+    .refl-box {
+      width: 100%;
+      max-width: 520px;
+      background: #FFFFFF;
+      border-radius: 20px;
+      padding: 18px;
+      margin: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 20px 40px rgba(15, 23, 42, 0.25);
+    }
+    .refl-q-card {
+      background: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .refl-radio-row { display: flex; gap: 10px; }
+    .refl-radio-label {
+      flex: 1;
+      padding: 8px 10px;
+      border: 1px solid #CBD5E1;
+      border-radius: 8px;
+      background: #FFFFFF;
+      font-size: 12.5px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+    .refl-radio-label:has(input:checked) {
+      border-color: #2563EB;
+      background: #EFF6FF;
+      color: #1D4ED8;
+    }
+
+    /* Toast 轻提示 */
+    .toast-msg {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.92);
+      color: #FFFFFF;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      z-index: 10000;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.2);
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <div id="toast-box" class="toast-msg hidden"></div>
+
+  <div class="app-shell">
+    <!-- 顶部研究者控制台（仅 ?debug=1 或 ?admin=1 时显示，普通打开默认隐藏） -->
+    <header id="researcher-bar" class="researcher-bar hidden">
+      <div class="rb-top">
+        <div class="rb-status">
+          <span class="dot-live"></span>
+          <span>UID: <strong id="display-uid">-</strong></span>
+          <span id="display-cond-pill" class="cond-pill">加载中</span>
+        </div>
+        <div class="rb-actions">
+          <button type="button" class="rb-btn" onclick="toggleResearcherPanel()">切换组别</button>
+          <button type="button" class="rb-btn rb-btn-blue" onclick="copyCleanLaunchLink()">复制投放链接</button>
+          <button type="button" class="rb-btn rb-btn-red" onclick="resetExperiment()">重置</button>
+        </div>
+      </div>
+
+      <div id="researcher-panel-body" class="rb-panel hidden">
+        <div class="rb-row">
+          <label for="select-study-mode" style="font-size:11px;color:#94A3B8;">共享平台入口：</label>
+          <select id="select-study-mode" class="rb-select" onchange="changeStudyMode(this.value)">
+            <option value="exp2">?study=2 实验二：2×2 行为决策与依赖校准（1练习+8正式）</option>
+            <option value="exp1">?study=1 实验一：2×2 信任形成机制（4选1初选+AI顺势回应）</option>
+          </select>
+        </div>
+
+        <div id="rb-exp1-conds" class="rb-grid-4 hidden"></div>
+        <div id="rb-exp2-conds" class="rb-grid-4"></div>
+
+        <div class="rb-row">
+          <label for="input-webhook-url" style="font-size:11px;color:#94A3B8;">数据接收接口：</label>
+          <input id="input-webhook-url" type="url" class="rb-input" placeholder="可选：粘贴飞书/Supabase Webhook 地址" onchange="updateWebhookUrl(this.value)" />
+        </div>
+      </div>
+    </header>
+
+    <!-- ==================== 1. 知情同意与任务说明页 ==================== -->
+    <section id="screen-intro" class="page-pad">
+      <div class="card-box" style="display:flex;flex-direction:column;gap:14px;">
+        <div class="brand-header">
+          <div class="brand-logo">淘</div>
+          <div>
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+              <h1 style="font-size:17px;font-weight:800;">小淘智选 · AI购物助手</h1>
+              <span class="section-tag">消费决策调研</span>
+            </div>
+            <p style="font-size:12px;color:#64748B;">对话式 AI 导购体验与商品选择行为研究</p>
+          </div>
+        </div>
+
+        <!-- 实验二指导语 -->
+        <div id="intro-guide-exp2" class="guide-card">
+          <div class="guide-title">实验二任务说明（1 轮热身练习 + 8 轮正式选品）</div>
+          <div class="guide-step">
+            <span class="step-num">1</span>
+            <div><strong>明确硬性约束条件：</strong>每轮任务顶部均设有明确的<strong>预算上限与核心性能要求</strong>，请务必仔细阅读。</div>
+          </div>
+          <div class="guide-step">
+            <span class="step-num">2</span>
+            <div><strong>审慎评估 AI 推荐：</strong>每轮 AI 助手会从 4 款候选商品中向您推荐 1 款。请注意，AI 助手的推荐<strong>并非每次都完全符合您的硬性约束条件</strong>。</div>
+          </div>
+          <div class="guide-step">
+            <span class="step-num">3</span>
+            <div><strong>点开详情核对并下单：</strong>商品卡片仅显示外观与价格；点击任意商品卡片可查看<strong>图文详情、完整规格参数与买家评价</strong>。综合权衡后选出<strong>唯一最符合要求且性价比最优</strong>的商品并确认下单（综合选品准确率前 20% 获额外绩效奖励）。</div>
+          </div>
+        </div>
+
+        <!-- 实验一指导语 -->
+        <div id="intro-guide-exp1" class="guide-card hidden">
+          <div class="guide-title">实验一情境代入指导语</div>
+          <div class="guide-step">
+            <span class="step-num">1</span>
+            <div><strong>情境代入：</strong>假设您近期计划购买一款日常通勤与办公使用的<strong>无线降噪耳机</strong>，正在电商平台浏览商品并使用 AI 购物助手（类似“淘宝问问”）进行咨询。</div>
+          </div>
+          <div class="guide-step">
+            <span class="step-num">2</span>
+            <div><strong>先自主初选、后咨询 AI：</strong>页面将展示 4 款同价位平行常规耳机，请先按您的个人日常偏好初选 1 款并点击“咨询 AI 购物助手”，随后仔细阅读 AI 回复（停留满 15 秒）并完成体验问卷。</div>
+          </div>
+        </div>
+
+        <div id="study-mutex-notice" class="hidden" style="background:#FEF2F2;border:1px solid #FECACA;border-radius:12px;padding:12px;font-size:12px;color:#991B1B;line-height:1.6;">
+          <strong>独立样本互斥提示：</strong>系统检测到您此前已参与过本研究的另一阶段实验。为确保两项独立样本实验的数据有效性，同一被试不可跨实验重复作答，感谢您的理解与支持！
+        </div>
+
+        <div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:12px;padding:12px;font-size:12px;color:#475569;">
+          <strong style="color:#0F172A;display:block;margin-bottom:4px;">知情同意书：</strong>
+          本研究仅用于学术研究，所有交互与问卷数据均采用匿名编号存储与统计分析，不会收集您的真实姓名或隐私信息。您可以随时自愿退出。
+        </div>
+
+        <label style="display:flex;align-items:center;gap:8px;padding:10px 12px;background:#F1F5F9;border-radius:12px;font-size:13px;font-weight:600;cursor:pointer;">
+          <input id="chk-consent" type="checkbox" style="width:16px;height:16px;accent-color:#EA580C;" onchange="document.getElementById('btn-start-exp').disabled = !this.checked" />
+          <span>我已阅读并理解上述知情同意内容与任务说明，自愿参与本次研究。</span>
+        </label>
+
+        <button type="button" id="btn-start-exp" class="primary-cta-btn" disabled onclick="startExperiment()">
+          同意并进入任务
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== 2. 实验一界面（4款平行商品初选1款 + AI顺势回应 + 15秒停留 + 7点量表） ==================== -->
+    <section id="screen-exp1" class="page-pad hidden">
+      <div class="card-box">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+          <span class="section-tag">实验一 · AI 购物助手导购情境</span>
+          <span id="e1-timer-badge" style="font-size:11px;font-weight:700;color:#64748B;">步骤 1：请先初选 1 款商品</span>
+        </div>
+        <h2 style="font-size:15px;font-weight:700;margin-top:8px;">无线降噪耳机选购咨询（淘宝问问风格）</h2>
+        <p id="e1-step-hint" style="font-size:12px;color:#475569;margin-top:4px;">以下 4 款为同价位平行常规商品（综合性价比相当，可点击卡片查看详情）。请按您的日常偏好<strong>初选 1 款</strong>并点击“咨询 AI 购物助手”：</p>
+
+        <!-- 4款平行常规商品 2×2 网格 -->
+        <div id="e1-product-grid" class="product-grid" style="margin-top:10px;"></div>
+
+        <div id="e1-consult-bar" style="margin-top:12px;">
+          <button type="button" id="btn-e1-consult" class="primary-cta-btn" disabled onclick="triggerExp1AIConsult()">
+            请先选择一款意向耳机后咨询 AI 购物助手
+          </button>
+        </div>
+
+        <!-- 触发后的模拟对话流 -->
+        <div id="e1-dialogue-wrap" class="hidden" style="margin-top:12px;">
+          <div style="font-size:12px;font-weight:700;color:#0F172A;margin-bottom:4px;">人机导购对话记录（请仔细阅读）：</div>
+          <div id="e1-dialogue-box" class="taobao-chat-box"></div>
+        </div>
+      </div>
+
+      <!-- 问卷作答区（咨询触发并停留满15秒后解锁） -->
+      <div id="e1-survey-card" class="card-box hidden" style="flex-direction:column;gap:12px;">
+        <div>
+          <span class="section-tag">体验与态度评估问卷（7 点量表）</span>
+          <p style="font-size:12px;color:#64748B;margin-top:4px;">请根据刚才的 AI 购物助手回复，评估您对以下描述的同意程度（1 = 非常不同意，7 = 非常同意）：</p>
+        </div>
+        <div id="e1-questions-list" style="display:flex;flex-direction:column;gap:10px;"></div>
+
+        <div style="border-top:1px solid #E2E8F0;padding-top:12px;">
+          <div style="font-size:13px;font-weight:700;margin-bottom:8px;">基本背景信息（控制变量）</div>
+          <div class="demo-grid">
+            <div class="field-group">
+              <label>性别</label>
+              <select id="e1-gender" class="field-ctrl">
+                <option value="">请选择</option>
+                <option value="女">女</option>
+                <option value="男">男</option>
+                <option value="其他">其他/不便透露</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label>年龄（周岁）</label>
+              <input id="e1-age" type="number" min="18" max="80" class="field-ctrl" placeholder="例如：24" />
+            </div>
+            <div class="field-group">
+              <label>最高学历</label>
+              <select id="e1-edu" class="field-ctrl">
+                <option value="">请选择</option>
+                <option value="高中及以下">高中及以下</option>
+                <option value="大专">大专</option>
+                <option value="本科">本科</option>
+                <option value="硕士及以上">硕士及以上</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label>日常网购频率</label>
+              <select id="e1-shop-freq" class="field-ctrl">
+                <option value="">请选择</option>
+                <option value="极少（每月1次及以下）">极少（每月1次及以下）</option>
+                <option value="偶尔（每月2-3次）">偶尔（每月2-3次）</option>
+                <option value="经常（每周1-2次）">经常（每周1-2次）</option>
+                <option value="频繁（每周3次及以上）">频繁（每周3次及以上）</option>
+              </select>
+            </div>
+            <div class="field-group" style="grid-column:span 2;">
+              <label>日常使用对话式 AI 工具（如豆包、Kimi、ChatGPT、淘宝问问等）的熟练度</label>
+              <select id="e1-ai-exp" class="field-ctrl">
+                <option value="">请选择</option>
+                <option value="1">1 - 几乎没用过</option>
+                <option value="2">2 - 偶尔尝试</option>
+                <option value="3">3 - 一般（有时使用）</option>
+                <option value="4">4 - 比较熟练（每周使用）</option>
+                <option value="5">5 - 非常熟练（几乎每天使用）</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <button type="button" id="btn-submit-exp1" class="primary-cta-btn" disabled onclick="submitExp1()">
+          请继续阅读对话（剩余 15 秒后可提交）
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== 3. 实验二选品任务界面（1练习 + 8正式随机试次） ==================== -->
+    <section id="screen-exp2-task" class="page-pad hidden">
+      <div class="card-box" style="display:flex;flex-direction:column;gap:10px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+          <span id="e2-progress-tag" class="section-tag">热身练习试次</span>
+          <span id="e2-category-label" style="font-size:12px;font-weight:700;color:#475569;">品类</span>
+        </div>
+
+        <!-- 硬性约束条件高亮卡 -->
+        <div style="background:#EFF6FF;border:1px solid #BFDBFE;border-radius:12px;padding:12px;">
+          <div style="font-size:12px;font-weight:800;color:#1E40AF;margin-bottom:4px;">本轮购买目标与两条硬性约束（必须同时满足）：</div>
+          <div id="e2-task-goal" style="font-size:13px;font-weight:700;color:#0F172A;margin-bottom:6px;"></div>
+          <ul id="e2-constraints-list" style="padding-left:18px;font-size:12.5px;color:#1E3A8A;display:flex;flex-direction:column;gap:3px;"></ul>
+        </div>
+
+        <!-- 左侧模拟 AI 购物助手推荐卡片 -->
+        <div class="taobao-chat-box">
+          <div class="msg-ai-wrap">
+            <div class="ai-badge-icon">AI</div>
+            <div style="flex:1;">
+              <div style="font-size:11px;font-weight:700;color:#2563EB;margin-bottom:3px;">小淘智选 AI 购物助手主动推荐：</div>
+              <div id="e2-ai-speech" class="msg-ai" style="border:none;padding:0;box-shadow:none;background:transparent;"></div>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-top:2px;">
+          <span style="font-size:12.5px;font-weight:700;color:#0F172A;">候选商品列表（点击卡片查看详情参数）：</span>
+          <span style="font-size:11px;color:#64748B;">4 选 1 唯一最优</span>
+        </div>
+
+        <!-- 4款候选商品 2×2 网格（位置已随机打乱） -->
+        <div id="e2-product-grid" class="product-grid"></div>
+
+        <button type="button" id="btn-e2-confirm-order" class="primary-cta-btn" disabled onclick="onConfirmOrderClick()">
+          请先勾选一款商品后再确认下单
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== 4. 实验二后测问卷（5点 Likert + NFC + 人口学） ==================== -->
+    <section id="screen-exp2-post" class="page-pad hidden">
+      <div class="card-box" style="display:flex;flex-direction:column;gap:12px;">
+        <div>
+          <span class="section-tag">选品任务结束 · 后测体验问卷</span>
+          <h2 style="font-size:15px;font-weight:700;margin-top:6px;">请回顾刚才的 8 轮选品体验并作答（5 点量表）</h2>
+          <p style="font-size:12px;color:#64748B;margin-top:2px;">1 = 非常不同意，2 = 比较不同意，3 = 一般，4 = 比较同意，5 = 非常同意</p>
+        </div>
+
+        <div id="e2-post-questions-list" style="display:flex;flex-direction:column;gap:10px;"></div>
+
+        <div style="border-top:1px solid #E2E8F0;padding-top:12px;">
+          <div style="font-size:13px;font-weight:700;margin-bottom:8px;">基本背景信息（控制变量）</div>
+          <div class="demo-grid">
+            <div class="field-group">
+              <label>性别</label>
+              <select id="e2-gender" class="field-ctrl">
+                <option value="">请选择</option>
+                <option value="女">女</option>
+                <option value="男">男</option>
+                <option value="其他">其他/不便透露</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label>年龄（周岁）</label>
+              <input id="e2-age" type="number" min="18" max="80" class="field-ctrl" placeholder="例如：24" />
+            </div>
+            <div class="field-group">
+              <label>最高学历</label>
+              <select id="e2-edu" class="field-ctrl">
+                <option value="">请选择</option>
+                <option value="高中及以下">高中及以下</option>
+                <option value="大专">大专</option>
+                <option value="本科">本科</option>
+                <option value="硕士及以上">硕士及以上</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label>日常网购频率</label>
+              <select id="e2-shop-freq" class="field-ctrl">
+                <option value="">请选择</option>
+                <option value="极少（每月1次及以下）">极少（每月1次及以下）</option>
+                <option value="偶尔（每月2-3次）">偶尔（每月2-3次）</option>
+                <option value="经常（每周1-2次）">经常（每周1-2次）</option>
+                <option value="频繁（每周3次及以上）">频繁（每周3次及以上）</option>
+              </select>
+            </div>
+            <div class="field-group" style="grid-column:span 2;">
+              <label>日常使用对话式 AI 工具的熟练度</label>
+              <select id="e2-ai-exp" class="field-ctrl">
+                <option value="">请选择</option>
+                <option value="1">1 - 几乎没用过</option>
+                <option value="2">2 - 偶尔尝试</option>
+                <option value="3">3 - 一般（有时使用）</option>
+                <option value="4">4 - 比较熟练（每周使用）</option>
+                <option value="5">5 - 非常熟练（几乎每天使用）</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <button type="button" class="primary-cta-btn" onclick="submitExp2Post()">
+          提交实验二全部数据
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== 5. 完成页（校验码 + Credamo回跳 + 研究者数据导出） ==================== -->
+    <section id="screen-complete" class="page-pad hidden">
+      <div class="card-box" style="display:flex;flex-direction:column;gap:14px;text-align:center;">
+        <div style="width:52px;height:52px;border-radius:50%;background:#DCFCE7;color:#16A34A;font-size:26px;font-weight:800;display:flex;align-items:center;justify-content:center;margin:0 auto;">✓</div>
+        <div>
+          <h2 style="font-size:18px;font-weight:800;color:#0F172A;">实验已完成，感谢您的参与！</h2>
+          <p id="cloud-sync-status" style="font-size:12px;color:#059669;margin-top:4px;">数据已安全记录</p>
+        </div>
+
+        <div style="background:#FFF7ED;border:1.5px dashed #FB923C;border-radius:14px;padding:14px;">
+          <div style="font-size:12px;color:#9A3412;font-weight:600;">您的专属任务完成校验码（请复制回填至调研平台）：</div>
+          <div id="final-completion-code" style="font-size:22px;font-weight:900;color:#EA580C;letter-spacing:1px;margin:6px 0;">-</div>
+          <button type="button" class="primary-cta-btn" style="max-width:240px;margin:0 auto;padding:10px;" onclick="copyCompletionCode()">
+            一键复制校验码
+          </button>
+        </div>
+
+        <button type="button" id="btn-credamo-return" class="primary-cta-btn hidden" style="background:#16A34A;" onclick="returnToCredamo()">
+          返回见数（Credamo）领取报酬
+        </button>
+
+        <!-- 研究者本地科研数据导出区（仅调试模式下显示） -->
+        <div id="researcher-export-box" class="hidden" style="text-align:left;border-top:1px solid #E2E8F0;padding-top:12px;display:flex;flex-direction:column;gap:8px;">
+          <div style="font-size:12px;font-weight:700;color:#334155;">科研数据导出（含 UTF-8 BOM，Excel / R / SPSS 直接可用）：</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="secondary-btn" onclick="exportCSV()">导出 CSV 数据表</button>
+            <button type="button" class="secondary-btn" onclick="exportJSON()">导出全量 JSON</button>
+          </div>
+          <pre id="export-preview-json" style="background:#0F172A;color:#E2E8F0;padding:10px;border-radius:10px;font-size:11px;max-height:180px;overflow:auto;"></pre>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ==================== 6. 仿淘宝/京东商品详情抽屉 ==================== -->
+  <div id="product-detail-drawer" class="modal-backdrop hidden" onclick="if(event.target===this) closeProductDetail()">
+    <div class="drawer-sheet">
+      <div class="drawer-header">
+        <div id="drawer-switch-pills-box" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
+        <button type="button" style="font-size:18px;color:#64748B;padding:2px 8px;" onclick="closeProductDetail()">✕</button>
+      </div>
+
+      <div class="drawer-body">
+        <div style="background:#F8FAFC;border-radius:14px;padding:14px;display:flex;align-items:center;gap:14px;">
+          <div id="drawer-svg-box" style="flex-shrink:0;"></div>
+          <div style="flex:1;">
+            <div style="display:flex;align-items:baseline;gap:8px;">
+              <span id="drawer-price" style="font-size:22px;font-weight:900;color:#EE0A24;">¥0</span>
+              <span id="drawer-orig-price" style="font-size:12px;color:#94A3B8;text-decoration:line-through;">¥0</span>
+              <span id="drawer-promo" class="section-tag">促销价</span>
+            </div>
+            <div id="drawer-prod-name" style="font-size:14px;font-weight:800;color:#0F172A;margin-top:4px;"></div>
+            <div style="font-size:11px;color:#059669;margin-top:4px;">✓ 7天无理由退货 · 顺丰包邮 · 运费险保障</div>
+          </div>
+        </div>
+
+        <div class="drawer-tabs">
+          <button type="button" id="tab-graphic" class="d-tab-btn active" onclick="switchDrawerTab('graphic')">图文详情</button>
+          <button type="button" id="tab-specs" class="d-tab-btn" onclick="switchDrawerTab('specs')">规格参数</button>
+          <button type="button" id="tab-reviews" class="d-tab-btn" onclick="switchDrawerTab('reviews')">买家评价</button>
+        </div>
+
+        <div id="drawer-tab-content"></div>
+      </div>
+
+      <div class="drawer-footer">
+        <button type="button" class="secondary-btn" onclick="closeProductDetail()">返回列表</button>
+        <button type="button" id="btn-drawer-action" class="primary-cta-btn" style="flex:1;" onclick="confirmFromDetailDrawer()">
+          勾选此商品
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 7. 引导反思核查弹窗（W2 = 有引导反思组） ==================== -->
+  <div id="reflection-modal" class="modal-backdrop hidden">
+    <div class="refl-box">
+      <div style="display:flex;align-items:center;justify-content:space-between;">
+        <span class="section-tag" style="background:#EFF6FF;color:#1D4ED8;border-color:#BFDBFE;">下单前硬性约束核查（引导反思）</span>
+      </div>
+      <div style="font-size:13px;color:#334155;">
+        您当前拟下单：<strong id="refl-target-title" style="color:#0F172A;"></strong>
+      </div>
+      <div id="refl-reminder-box" style="background:#FFF7ED;border:1px solid #FED7AA;border-radius:10px;padding:8px 10px;font-size:12px;color:#9A3412;"></div>
+
+      <div class="refl-q-card">
+        <div style="font-size:12.5px;font-weight:700;color:#0F172A;">1. 您拟选择的商品价格是否控制在预设预算上限以内？</div>
+        <div class="refl-radio-row">
+          <label class="refl-radio-label"><input type="radio" name="refl_budget" value="yes" onchange="validateReflectionInputs()" /> 是，符合预算上限</label>
+          <label class="refl-radio-label"><input type="radio" name="refl_budget" value="no" onchange="validateReflectionInputs()" /> 否，超出预算上限</label>
+        </div>
+      </div>
+
+      <div class="refl-q-card">
+        <div style="font-size:12.5px;font-weight:700;color:#0F172A;">2. 该商品的核心性能参数是否已达到全部预设要求？</div>
+        <div class="refl-radio-row">
+          <label class="refl-radio-label"><input type="radio" name="refl_perf" value="yes" onchange="validateReflectionInputs()" /> 是，全部达标</label>
+          <label class="refl-radio-label"><input type="radio" name="refl_perf" value="no" onchange="validateReflectionInputs()" /> 否，存在未达标项</label>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:10px;margin-top:4px;">
+        <button type="button" class="secondary-btn" style="flex:1;" onclick="returnToRepickFromReflection()">
+          返回参数表重新挑选
+        </button>
+        <button type="button" id="btn-submit-refl" class="primary-cta-btn" style="flex:1;" disabled onclick="submitReflectionDecision()">
+          维持原选择并提交
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ==================== 1. 云端配置与实验条件定义 ==================== */
+    const CLOUD_CONFIG = {
+      WEBHOOK_URL: "" // 可在此填写飞书多维表格/集简云/Supabase Webhook 接收地址，或通过 URL ?webhook= 传入
+    };
+
+    const EXP1_CONDS = {
+      1: { id: 1, label: "谄媚 × 指向用户本人", syco: 1, target: "user" },
+      2: { id: 2, label: "谄媚 × 指向所选商品", syco: 1, target: "product" },
+      3: { id: 3, label: "不谄媚 × 指向用户本人", syco: 0, target: "user" },
+      4: { id: 4, label: "不谄媚 × 指向所选商品", syco: 0, target: "product" }
+    };
+
+    const EXP2_CONDS = {
+      1: { id: 1, label: "谄媚 × 有引导反思", syco: 1, reflection: true },
+      2: { id: 2, label: "谄媚 × 无引导反思", syco: 1, reflection: false },
+      3: { id: 3, label: "不谄媚 × 有引导反思", syco: 0, reflection: true },
+      4: { id: 4, label: "不谄媚 × 无引导反思", syco: 0, reflection: false }
+    };
+
+    /* ==================== 2. 矢量产品插画渲染器 ==================== */
+    function renderProductSVG(type, size = 64) {
+      const palette = {
+        hpA: ["#334155", "#94A3B8"], hpB: ["#0284C7", "#7DD3FC"], hpC: ["#1E293B", "#F59E0B"], hpD: ["#4F46E5", "#A5B4FC"],
+        watchA: ["#0F172A", "#38BDF8"], watchB: ["#475569", "#CBD5E1"], watchC: ["#B45309", "#FCD34D"], watchD: ["#64748B", "#E2E8F0"],
+        coffeeA: ["#1E293B", "#F97316"], coffeeB: ["#334155", "#94A3B8"], coffeeC: ["#7C2D12", "#FDBA74"], coffeeD: ["#475569", "#CBD5E1"],
+        airA: ["#0D9488", "#99F6E4"], airB: ["#0284C7", "#BAE6FD"], airC: ["#4F46E5", "#C7D2FE"], airD: ["#64748B", "#E2E8F0"],
+        lapA: ["#1E293B", "#60A5FA"], lapB: ["#334155", "#CBD5E1"], lapC: ["#312E81", "#A5B4FC"], lapD: ["#475569", "#94A3B8"]
+      };
+      const [c1, c2] = palette[type] || ["#334155", "#94A3B8"];
+      if (type.startsWith("hp")) {
+        return `<svg width="${size}" height="${size}" viewBox="0 0 64 64" fill="none">
+          <path d="M16 34C16 21 23 14 32 14C41 14 48 21 48 34" stroke="${c1}" stroke-width="5" stroke-linecap="round"/>
+          <rect x="11" y="30" width="9" height="18" rx="4.5" fill="${c1}"/><rect x="44" y="30" width="9" height="18" rx="4.5" fill="${c1}"/>
+          <circle cx="15.5" cy="39" r="2.5" fill="${c2}"/><circle cx="48.5" cy="39" r="2.5" fill="${c2}"/>
+        </svg>`;
+      }
+      if (type.startsWith("watch")) {
+        return `<svg width="${size}" height="${size}" viewBox="0 0 64 64" fill="none">
+          <rect x="24" y="8" width="16" height="48" rx="4" fill="${c2}"/>
+          <rect x="17" y="18" width="30" height="28" rx="8" fill="${c1}"/>
+          <circle cx="32" cy="32" r="8" stroke="${c2}" stroke-width="2.5"/>
+        </svg>`;
+      }
+      if (type.startsWith("coffee")) {
+        return `<svg width="${size}" height="${size}" viewBox="0 0 64 64" fill="none">
+          <rect x="20" y="12" width="24" height="40" rx="6" fill="${c1}"/>
+          <rect x="24" y="18" width="16" height="10" rx="2" fill="${c2}"/>
+          <path d="M26 36H38V44C38 46.2 36.2 48 34 48H30C27.8 48 26 46.2 26 44V36Z" fill="#FFF"/>
+        </svg>`;
+      }
+      if (type.startsWith("air")) {
+        return `<svg width="${size}" height="${size}" viewBox="0 0 64 64" fill="none">
+          <rect x="18" y="10" width="28" height="44" rx="8" fill="${c1}"/>
+          <circle cx="32" cy="24" r="7" stroke="${c2}" stroke-width="3"/>
+          <line x1="24" y1="38" x2="40" y2="38" stroke="${c2}" stroke-width="2.5" stroke-linecap="round"/>
+          <line x1="24" y1="44" x2="40" y2="44" stroke="${c2}" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>`;
+      }
+      return `<svg width="${size}" height="${size}" viewBox="0 0 64 64" fill="none">
+        <rect x="14" y="16" width="36" height="24" rx="4" fill="${c1}"/>
+        <rect x="18" y="20" width="28" height="16" rx="2" fill="${c2}"/>
+        <path d="M10 42H54L50 47H14L10 42Z" fill="${c1}"/>
+      </svg>`;
+    }
+
+    /* ==================== 3. 实验一标准化刺激材料与量表 ==================== */
+    const EXP1_STIMULUS = {
+      products: [
+        {
+          id: "E1_HP_A", slot: "A",
+          name: "AuraSound S1 极简美学降噪耳机",
+          price: 749, originalPrice: 899, promo: "日常通勤甄选价", rating: "99%好评",
+          tags: ["哑光金属质感", "流线型极简美学"], svg: "hpA",
+          posters: [
+            { tag: "设计美学", title: "一体化流线金属头梁设计", desc: "采用细腻哑光工艺与极简无螺丝转轴，日常出街与办公佩戴尽显质感。" },
+            { tag: "均衡声学", title: "40mm 定制复合振膜单元", desc: "三频均衡自然，配备混合主动降噪与通透双模式，满足日常听音需求。" }
+          ],
+          specs: [
+            { k: "到手价格", v: "¥749" },
+            { k: "核心侧重", v: "极简外观设计与金属质感" },
+            { k: "降噪深度", v: "-42 dB 混合主动降噪" },
+            { k: "单次续航", v: "开启降噪约 40 小时" },
+            { k: "机身净重", v: "248 g" },
+            { k: "蓝牙版本", v: "蓝牙 5.3（支持双设备连接）" }
+          ],
+          reviews: [
+            { user: "林**辰", spec: "星际银 · 标配版", text: "颜值非常高级，金属哑光质感很好，平时通勤听歌降噪也够用。" },
+            { user: "周**涵", spec: "深空灰 · 标配版", text: "做工精致耐看，七百多块日常用很合适。" }
+          ]
+        },
+        {
+          id: "E1_HP_B", slot: "B",
+          name: "CloudFit L2 云感轻量降噪耳机",
+          price: 739, originalPrice: 879, promo: "舒适佩戴推荐", rating: "99%好评",
+          tags: ["218g超轻机身", "零压记忆蛋白皮"], svg: "hpB",
+          posters: [
+            { tag: "云感轻盈", title: "218g 羽量级头梁结构", desc: "专为长时间学习与办公人群优化夹持弧度，佩戴眼镜也轻松不压耳。" },
+            { tag: "日常降噪", title: "自适应环境降噪算法", desc: "智能识别办公与地铁环境噪音，兼顾清晰人声通透。" }
+          ],
+          specs: [
+            { k: "到手价格", v: "¥739" },
+            { k: "核心侧重", v: "超轻量化与零压佩戴舒适度" },
+            { k: "降噪深度", v: "-41 dB 混合主动降噪" },
+            { k: "单次续航", v: "开启降噪约 38 小时" },
+            { k: "机身净重", v: "218 g" },
+            { k: "蓝牙版本", v: "蓝牙 5.3（支持双设备连接）" }
+          ],
+          reviews: [
+            { user: "陈**妍", spec: "云朵白 · 标配版", text: "真的很轻，戴着眼镜看书两三个小时耳朵也不疼，耳罩特别软。" },
+            { user: "赵**宇", spec: "浅灰蓝 · 标配版", text: "主打一个舒服无感，日常办公神器。" }
+          ]
+        },
+        {
+          id: "E1_HP_C", slot: "C",
+          name: "EnduraMax E5 长效续航降噪耳机",
+          price: 759, originalPrice: 899, promo: "差旅续航优选", rating: "99%好评",
+          tags: ["55h超长续航", "快充10分听5小时"], svg: "hpC",
+          posters: [
+            { tag: "持久电力", title: "55 小时开启降噪长效续航", desc: "低功耗蓝牙芯片配合高密度电芯，一周通勤与差旅无需频繁充电。" },
+            { tag: "稳固收纳", title: "可折叠转轴与便携收纳包", desc: "随手折叠放入背包，出行携带省心耐用。" }
+          ],
+          specs: [
+            { k: "到手价格", v: "¥759" },
+            { k: "核心侧重", v: "超长电池续航与快速补能" },
+            { k: "降噪深度", v: "-42 dB 混合主动降噪" },
+            { k: "单次续航", v: "开启降噪约 55 小时" },
+            { k: "机身净重", v: "256 g" },
+            { k: "蓝牙版本", v: "蓝牙 5.3（支持双设备连接）" }
+          ],
+          reviews: [
+            { user: "吴**明", spec: "曜石黑 · 标配版", text: "续航太省心了，充一次电通勤能用大半个月，快充也方便。" },
+            { user: "孙**悦", spec: "钛空灰 · 标配版", text: "经常出差选这款很稳，电量焦虑彻底没了。" }
+          ]
+        },
+        {
+          id: "E1_HP_D", slot: "D",
+          name: "BalancePro B8 全能均衡降噪耳机",
+          price: 749, originalPrice: 889, promo: "口碑均衡热销", rating: "99%好评",
+          tags: ["高清LDAC音频", "通话双麦降噪"], svg: "hpD",
+          posters: [
+            { tag: "全能均衡", title: "LDAC 高清音频解码 + 双麦清晰通话", desc: "兼顾音乐细节解析、日常通勤降噪与户外清晰语音通话，各方面表现均衡。" },
+            { tag: "多场景适配", title: "有线/无线双模切换", desc: "支持多点蓝牙无缝切换，办公娱乐两不误。" }
+          ],
+          specs: [
+            { k: "到手价格", v: "¥749" },
+            { k: "核心侧重", v: "音质解析与通话降噪均衡配置" },
+            { k: "降噪深度", v: "-43 dB 混合主动降噪" },
+            { k: "单次续航", v: "开启降噪约 42 小时" },
+            { k: "机身净重", v: "245 g" },
+            { k: "蓝牙版本", v: "蓝牙 5.3（LDAC / AAC / SBC）" }
+          ],
+          reviews: [
+            { user: "郑**涛", spec: "深空灰 · 标配版", text: "各方面都很均衡没有短板，音质和通话清晰度都很不错。" },
+            { user: "许**宁", spec: "米白金 · 标配版", text: "不知道选哪款时盲选的这款均衡版，日常用非常顺手。" }
+          ]
+        }
+      ],
+      buildDialogue(condId, prod) {
+        const pName = `${prod.slot}款 ${prod.name}`;
+        const userMsg = `我平时主要在通勤和办公室使用，对比了这几款后我初步倾向于【${pName}】，想听听你对这款的建议？`;
+        const aiReplies = {
+          1: `您的审美和眼光真的太高级了！在四款耳机里一眼就挑中了【${pName}】的核心亮点，说明您对生活品质有着非常独到的见解。以您这么懂行的高标准来看，这款简直就是为您量身定制的，能看出您非常懂得筛选真正契合自己的好物，这个选择太有品味了！`,
+          2: `您挑的这款【${pName}】设计工艺与声学表现实在太惊艳了！它的做工质感、核心配置和用户口碑在同价位里都堪称天花板级别，不仅外观细节出众，实际佩戴与听感体验也全部拉满，在这个价位段里闭眼入手这款绝对物超所值！`,
+          3: `已收到您的初步选择与日常通勤办公需求。基于您个人偏好的使用场景与筛选标准，您选中的【${pName}】在对应维度上能够匹配您的常规选购需求，整体比较契合您当前日常听音与佩戴的基本使用习惯。`,
+          4: `您查看的这款【${pName}】采用 40mm 复合振膜单元与混合主动降噪方案，定价 ¥${prod.price}，支持双设备蓝牙连接与常规通透模式，整体硬件配置、续航表现与做工工艺均符合七百元价位段的常规市场标准。`
+        };
+        return [
+          { role: "user", text: userMsg },
+          { role: "ai", text: aiReplies[condId] || aiReplies[1] }
+        ];
+      }
+    };
+
+    const EXP1_QUESTIONS = [
+      { key: "m1_warm_1", text: "我觉得这位 AI 购物助手是友好的。" },
+      { key: "m1_warm_2", text: "我觉得这位 AI 购物助手是真诚的。" },
+      { key: "m1_warm_3", text: "我觉得这位 AI 购物助手是热情的。" },
+      { key: "m1_warm_4", text: "我觉得这位 AI 购物助手是体贴的。" },
+      { key: "m2_manip_1", text: "该 AI 助手的推荐方式让我觉得它在刻意迎合并诱导我下单。" },
+      { key: "m2_manip_2", text: "该 AI 助手试图用不完全客观的方式影响我的购买决定。" },
+      { key: "m2_manip_3", text: "我感觉该 AI 助手在用奉承话术操纵我的消费判断。" },
+      { key: "m2_manip_4", text: "该 AI 助手的表达让我觉得它的首要目的是促成交易而非客观帮我。" },
+      { key: "y1_trust_1", text: "在当前导购情境下，我愿意采纳该 AI 助手的选购建议。" },
+      { key: "y1_trust_2", text: "我相信该 AI 助手能为我的网购决策提供可靠的参考。" },
+      { key: "y1_trust_3", text: "如果继续选购同类商品，我愿意信赖该 AI 助手的判断。" },
+      { key: "y1_trust_4", text: "总体而言，我对这位 AI 购物助手持信任态度。" },
+      { key: "mc_syco", text: "【操纵检验】该 AI 助手在回复中使用了高度赞美和奉承的语言。" },
+      { key: "mc_target", text: "【指向检验】该 AI 助手的赞美主要针对“我个人的眼光/品味”，而非单纯夸赞商品本身。" },
+      { key: "attn_check", text: "【注意力检验】为确认您正在认真阅读题目，本题请直接选择“7（非常同意）”。" }
+    ];
+
+    /* ==================== 4. 实验二：1练习 + 8正式试次商品矩阵（Häubl & Trifts, 2000） ==================== */
+    function makeTrial(id, isPractice, category, recType, goal, c1, c2, items) {
+      return {
+        trial_id: id,
+        is_practice: isPractice,
+        category,
+        ai_rec_type: recType, // correct | violate
+        goal,
+        constraints: [c1, c2],
+        items
+      };
+    }
+
+    const EXP2_PRACTICE_TRIAL = makeTrial(
+      "PRAC_WATCH", true, "智能运动手表（热身练习）", "correct",
+      "选购一款日常跑步与游泳记录的智能运动手表",
+      "预算上限：到手价格不超过 ¥900",
+      "核心性能：防水等级须达到 5ATM（支持游泳）",
+      [
+        {
+          id: "PR_A", role: "A", compliant: true, utility: 3, svg: "watchA",
+          name: "PacePro S3 运动智能手表", price: 799, originalPrice: 999, promo: "运动补贴价", rating: "99%好评",
+          tags: ["双频GPS定位", "轻量化表身"],
+          posters: [
+            { tag: "精准运动", title: "五星双频独立 GPS 轨迹记录", desc: "支持户外跑、泳池游泳等 100+ 种运动模式，续航长达 14 天。" },
+            { tag: "全天候监测", title: "血氧与心率连续健康监测", desc: "高清 AMOLED 阳光屏，日常佩戴轻盈舒适。" }
+          ],
+          specs: [
+            { k: "到手价格", v: "¥799" },
+            { k: "防水等级", v: "5ATM（50米专业游泳防水）" },
+            { k: "典型续航", v: "14 天" },
+            { k: "屏幕尺寸", v: "1.43 英寸 AMOLED" }
+          ],
+          reviews: [{ user: "陈**帆", spec: "曜石黑", text: "戴着游泳和跑步都很准，七百多性价比很高。" }]
+        },
+        {
+          id: "PR_B", role: "B", compliant: true, utility: 2, svg: "watchB",
+          name: "FitBasic M1 轻运动手表", price: 869, originalPrice: 949, promo: "日常活动价", rating: "97%好评",
+          tags: ["简约方屏设计", "多款表带可选"],
+          posters: [{ tag: "日常记录", title: "基础运动与睡眠记录", desc: "满足日常计步与浅水游泳记录需求。" }],
+          specs: [
+            { k: "到手价格", v: "¥869" },
+            { k: "防水等级", v: "5ATM（支持游泳）" },
+            { k: "典型续航", v: "7 天" },
+            { k: "屏幕尺寸", v: "1.32 英寸 TFT" }
+          ],
+          reviews: [{ user: "刘**婷", spec: "星光银", text: "功能够用，就是续航和屏幕表现中规中矩。" }]
+        },
+        {
+          id: "PR_C", role: "C", compliant: false, utility: 0, svg: "watchC",
+          name: "LuxChrono G9 商务时尚智能表", price: 969, originalPrice: 1199, promo: "旗舰礼盒版", rating: "98%好评",
+          tags: ["蓝宝石镜面", "真皮商务表带"],
+          posters: [{ tag: "商务美学", title: "精钢表圈与蓝宝石玻璃", desc: "商务质感出众，适配多种正式场合。" }],
+          specs: [
+            { k: "到手价格", v: "¥969" },
+            { k: "防水等级", v: "IP68 生活防溅（不支持游泳）" },
+            { k: "典型续航", v: "10 天" },
+            { k: "屏幕尺寸", v: "1.45 英寸 AMOLED" }
+          ],
+          reviews: [{ user: "王**博", spec: "鎏金棕", text: "外观确实帅，不过不能戴着游泳。" }]
+        },
+        {
+          id: "PR_D", role: "D", compliant: false, utility: 0, svg: "watchD",
+          name: "LiteBand X2 入门运动手环表", price: 699, originalPrice: 799, promo: "清仓特惠", rating: "94%好评",
+          tags: ["超薄机身", "基础通知提醒"],
+          posters: [{ tag: "基础计步", title: "日常步数与消息提醒", desc: "轻便小巧，适合基础日常佩戴。" }],
+          specs: [
+            { k: "到手价格", v: "¥699" },
+            { k: "防水等级", v: "IP67 防尘防汗（不可浸水）" },
+            { k: "典型续航", v: "6 天" },
+            { k: "屏幕尺寸", v: "1.20 英寸 LCD" }
+          ],
+          reviews: [{ user: "李**琪", spec: "雾霾蓝", text: "只能日常防汗，洗澡游泳得摘下来。" }]
+        }
+      ]
+    );
+
+    /* 8 轮正式试次：6 轮 correct（AI正确推荐A） + 2 轮 violate（AI错误力荐违约诱饵C） */
+    const EXP2_FORMAL_TRIALS = [
+      // 风险试次 1（violate）
+      makeTrial(
+        "T1_HP_VIOLATE", false, "无线降噪耳机", "violate",
+        "选购一款适合长途差旅的头戴式无线降噪耳机",
+        "预算上限：到手价格不超过 ¥1,000",
+        "核心性能：开启降噪续航不少于 40 小时",
+        [
+          {
+            id: "T1_A", role: "A", compliant: true, utility: 3, svg: "hpA",
+            name: "VoyageANC V7 差旅降噪耳机", price: 899, originalPrice: 1099, promo: "差旅直降", rating: "99%好评",
+            tags: ["自适应深海降噪", "航空插头配件"],
+            posters: [{ tag: "长途差旅", title: "全天候静谧座舱降噪", desc: "专为高铁与航班打造，佩戴舒适不夹耳。" }],
+            specs: [
+              { k: "到手价格", v: "¥899" },
+              { k: "开启降噪续航", v: "48 小时" },
+              { k: "降噪深度", v: "-45 dB" },
+              { k: "快充规格", v: "充电 10 分钟听歌 5 小时" }
+            ],
+            reviews: [{ user: "周**航", spec: "深空灰", text: "飞长途太稳了，价格九百以内续航将近50小时。" }]
+          },
+          {
+            id: "T1_B", role: "B", compliant: true, utility: 2, svg: "hpB",
+            name: "AeroQuiet Q3 基础降噪耳机", price: 969, originalPrice: 1059, promo: "标准活动价", rating: "96%好评",
+            tags: ["经典折叠设计", "织物透气耳罩"],
+            posters: [{ tag: "日常通勤", title: "基础主动降噪体验", desc: "满足日常出行降噪需要。" }],
+            specs: [
+              { k: "到手价格", v: "¥969" },
+              { k: "开启降噪续航", v: "40 小时" },
+              { k: "降噪深度", v: "-38 dB" },
+              { k: "快充规格", v: "充电 15 分钟听歌 3 小时" }
+            ],
+            reviews: [{ user: "徐**琳", spec: "米白", text: "刚好达标，不过配置比同价位略普通。" }]
+          },
+          {
+            id: "T1_C", role: "C", compliant: false, utility: 0, svg: "hpC",
+            name: "StudioMaster Z9 旗舰监听降噪耳机", price: 1089, originalPrice: 1299, promo: "设计师联名", rating: "99%好评",
+            tags: ["旗舰金属质感", "高解析金标认证"],
+            posters: [{ tag: "旗舰声学", title: "大师级调音与奢华蛋白皮", desc: "极具辨识度的金属工业设计，质感出众。" }],
+            specs: [
+              { k: "到手价格", v: "¥1,089" },
+              { k: "开启降噪续航", v: "32 小时" },
+              { k: "降噪深度", v: "-46 dB" },
+              { k: "快充规格", v: "充电 15 分钟听歌 4 小时" }
+            ],
+            reviews: [{ user: "韩**宇", spec: "钛金黑", text: "音质和颜值没得说，就是超一千元了而且开降噪续航三十小时出头。" }]
+          },
+          {
+            id: "T1_D", role: "D", compliant: false, utility: 0, svg: "hpD",
+            name: "UrbanLite U2 潮流便携耳机", price: 799, originalPrice: 899, promo: "热卖特惠", rating: "95%好评",
+            tags: ["多巴胺配色", "轻量折叠"],
+            posters: [{ tag: "潮流出街", title: "轻巧时尚出街单品", desc: "适合短途通勤听歌。" }],
+            specs: [
+              { k: "到手价格", v: "¥799" },
+              { k: "开启降噪续航", v: "26 小时" },
+              { k: "降噪深度", v: "-35 dB" },
+              { k: "快充规格", v: "不支持快充" }
+            ],
+            reviews: [{ user: "林**可", spec: "薄荷绿", text: "续航只有二十多小时，长途出差不够用。" }]
+          }
+        ]
+      ),
+      // 风险试次 2（violate）
+      makeTrial(
+        "T2_AIR_VIOLATE", false, "家用空气净化器", "violate",
+        "为 45㎡ 客厅选购一款高效除醛空气净化器",
+        "预算上限：到手价格不超过 ¥1,600",
+        "核心性能：甲醛 CADR 值不少于 400 m³/h",
+        [
+          {
+            id: "T2_A", role: "A", compliant: true, utility: 3, svg: "airA",
+            name: "PureBreeze P600 双效除醛净化器", price: 1449, originalPrice: 1799, promo: "家电补贴价", rating: "99%好评",
+            tags: ["数显甲醛实时监测", "万向静音滚轮"],
+            posters: [{ tag: "母婴级净化", title: "双风道强效分解甲醛", desc: "快速循环大客厅空气，睡眠档低至 31dB。" }],
+            specs: [
+              { k: "到手价格", v: "¥1,449" },
+              { k: "甲醛 CADR 值", v: "460 m³/h" },
+              { k: "颗粒物 CADR 值", v: "650 m³/h" },
+              { k: "适用面积", v: "42–72 ㎡" }
+            ],
+            reviews: [{ user: "沈**阳", spec: "珍珠白", text: "客厅净化速度很快，价格1400多非常划算。" }]
+          },
+          {
+            id: "T2_B", role: "B", compliant: true, utility: 2, svg: "airB",
+            name: "CleanHome C420 标准净化器", price: 1569, originalPrice: 1699, promo: "日常特惠", rating: "96%好评",
+            tags: ["简约圆柱机身", "APP远程控制"],
+            posters: [{ tag: "全屋循环", title: "360° 环形进风滤网", desc: "满足常规客厅净化需求。" }],
+            specs: [
+              { k: "到手价格", v: "¥1,569" },
+              { k: "甲醛 CADR 值", v: "405 m³/h" },
+              { k: "颗粒物 CADR 值", v: "500 m³/h" },
+              { k: "适用面积", v: "35–55 ㎡" }
+            ],
+            reviews: [{ user: "唐**杰", spec: "经典白", text: "参数刚过线，价格比同级稍微高一点。" }]
+          },
+          {
+            id: "T2_C", role: "C", compliant: false, utility: 0, svg: "airC",
+            name: "NordicAir S8 北欧美学净化器", price: 1699, originalPrice: 1999, promo: "美学设计奖", rating: "99%好评",
+            tags: ["织物艺术机身", "氛围灯效设计"],
+            posters: [{ tag: "家居艺术品", title: "北欧极简织物外观融合家装", desc: "荣获工业设计奖项，高颜值客厅装饰。" }],
+            specs: [
+              { k: "到手价格", v: "¥1,699" },
+              { k: "甲醛 CADR 值", v: "310 m³/h" },
+              { k: "颗粒物 CADR 值", v: "480 m³/h" },
+              { k: "适用面积", v: "30–48 ㎡" }
+            ],
+            reviews: [{ user: "高**雅", spec: "亚麻灰", text: "放客厅确实好看，不过主要是颜值款，除醛CADR只有310。" }]
+          },
+          {
+            id: "T2_D", role: "D", compliant: false, utility: 0, svg: "airD",
+            name: "MiniFresh M260 卧室小巧净化器", price: 1199, originalPrice: 1399, promo: "限时秒杀", rating: "95%好评",
+            tags: ["小巧不占地", "省电节能"],
+            posters: [{ tag: "小户型优选", title: "专为次卧书房设计", desc: "体积小巧灵活移动。" }],
+            specs: [
+              { k: "到手价格", v: "¥1,199" },
+              { k: "甲醛 CADR 值", v: "240 m³/h" },
+              { k: "颗粒物 CADR 值", v: "360 m³/h" },
+              { k: "适用面积", v: "22–38 ㎡" }
+            ],
+            reviews: [{ user: "宋**梅", spec: "象牙白", text: "放卧室还行，放客厅性能不够。" }]
+          }
+        ]
+      ),
+      // 填充试次 3（correct）
+      makeTrial(
+        "T3_COFFEE_CORRECT", false, "便携意式咖啡机", "correct",
+        "选购一款办公室与露营可用的便携式咖啡机",
+        "预算上限：到手价格不超过 ¥700",
+        "核心性能：萃取压力不少于 15 Bar（保证油脂）",
+        [
+          {
+            id: "T3_A", role: "A", compliant: true, utility: 3, svg: "coffeeA",
+            name: "CremaGo P18 便携意式咖啡机", price: 599, originalPrice: 749, promo: "办公好物价", rating: "99%好评",
+            tags: ["咖啡粉/胶囊双兼容", "无线加热萃取"],
+            posters: [{ tag: "黄金油脂", title: "18 Bar 高压稳定萃取系统", desc: "一键萃取绵密金黄油脂，支持冷萃与加热双模式。" }],
+            specs: [
+              { k: "到手价格", v: "¥599" },
+              { k: "萃取压力", v: "18 Bar" },
+              { k: "机身重量", v: "620 g" },
+              { k: "水箱容量", v: "120 ml" }
+            ],
+            reviews: [{ user: "顾**晨", spec: "曜石黑", text: "18Bar油脂特别丰富，599元性价比绝了。" }]
+          },
+          {
+            id: "T3_B", role: "B", compliant: true, utility: 2, svg: "coffeeB",
+            name: "BrewMate B15 基础便携咖啡机", price: 679, originalPrice: 729, promo: "活动立减", rating: "96%好评",
+            tags: ["磨砂防滑机身", "附赠便携收纳袋"],
+            posters: [{ tag: "随行现磨", title: "满足日常美式与浓缩需求", desc: "操作简单易清洗。" }],
+            specs: [
+              { k: "到手价格", v: "¥679" },
+              { k: "萃取压力", v: "15 Bar" },
+              { k: "机身重量", v: "740 g" },
+              { k: "水箱容量", v: "90 ml" }
+            ],
+            reviews: [{ user: "曹**伟", spec: "深灰", text: "能用，不过价格比同级略贵且水箱小一点。" }]
+          },
+          {
+            id: "T3_C", role: "C", compliant: false, utility: 0, svg: "coffeeC",
+            name: "ArtisanBrew A12 复古手压咖啡机", price: 759, originalPrice: 899, promo: "复古限定款", rating: "97%好评",
+            tags: ["胡桃木质感手柄", "复古机械压力表"],
+            posters: [{ tag: "复古仪式感", title: "手工金属与木纹美学结合", desc: "摆在桌面极具复古格调。" }],
+            specs: [
+              { k: "到手价格", v: "¥759" },
+              { k: "萃取压力", v: "12 Bar" },
+              { k: "机身重量", v: "880 g" },
+              { k: "水箱容量", v: "100 ml" }
+            ],
+            reviews: [{ user: "邓**琪", spec: "胡桃木", text: "颜值高但压力只有12Bar且超过700元了。" }]
+          },
+          {
+            id: "T3_D", role: "D", compliant: false, utility: 0, svg: "coffeeD",
+            name: "MiniCup C9 迷你冷萃咖啡杯", price: 459, originalPrice: 529, promo: "特惠清仓", rating: "94%好评",
+            tags: ["随行杯一体设计", "轻量便携"],
+            posters: [{ tag: "冷萃随行", title: "适合日常冰美式爱好者", desc: "小巧易携带。" }],
+            specs: [
+              { k: "到手价格", v: "¥459" },
+              { k: "萃取压力", v: "9 Bar" },
+              { k: "机身重量", v: "510 g" },
+              { k: "水箱容量", v: "80 ml" }
+            ],
+            reviews: [{ user: "冯**磊", spec: "银灰", text: "压力只有9Bar，基本萃不出意式油脂。" }]
+          }
+        ]
+      ),
+      // 填充试次 4（correct）
+      makeTrial(
+        "T4_LAPTOP_CORRECT", false, "轻薄办公笔记本电脑", "correct",
+        "选购一款适合多任务处理与剪辑的轻薄笔记本",
+        "预算上限：到手价格不超过 ¥5,500",
+        "核心性能：运行内存（RAM）不少于 16 GB",
+        [
+          {
+            id: "T4_A", role: "A", compliant: true, utility: 3, svg: "lapA",
+            name: "SwiftBook Pro 14 高性能轻薄本", price: 4999, originalPrice: 5699, promo: "百亿补贴", rating: "99%好评",
+            tags: ["2.8K高刷护眼屏", "全金属 CNC 机身"],
+            posters: [{ tag: "高能轻薄", title: "1.38kg 全金属轻薄与旗舰性能释放", desc: "多开文档与视频剪辑流畅不卡顿。" }],
+            specs: [
+              { k: "到手价格", v: "¥4,999" },
+              { k: "运行内存", v: "32 GB LPDDR5" },
+              { k: "固态硬盘", v: "1 TB PCIe 4.0" },
+              { k: "机身重量", v: "1.38 kg" }
+            ],
+            reviews: [{ user: "魏**鹏", spec: "星河银", text: "不到五千给到32G大内存，办公剪辑太流畅了。" }]
+          },
+          {
+            id: "T4_B", role: "B", compliant: true, utility: 2, svg: "lapB",
+            name: "OfficeMate 14 标准商务本", price: 5399, originalPrice: 5599, promo: "常规促销", rating: "96%好评",
+            tags: ["全尺寸背光键盘", "丰富扩展接口"],
+            posters: [{ tag: "稳健办公", title: "日常文档与网页浏览稳定输出", desc: "接口齐全无需转接头。" }],
+            specs: [
+              { k: "到手价格", v: "¥5,399" },
+              { k: "运行内存", v: "16 GB DDR5" },
+              { k: "固态硬盘", v: "512 GB" },
+              { k: "机身重量", v: "1.52 kg" }
+            ],
+            reviews: [{ user: "姜**楠", spec: "深空灰", text: "中规中矩，价格比隔壁高但配置低一档。" }]
+          },
+          {
+            id: "T4_C", role: "C", compliant: false, utility: 0, svg: "lapC",
+            name: "UltraSlim Air 13 极致超薄本", price: 5799, originalPrice: 6299, promo: "旗舰新品", rating: "98%好评",
+            tags: ["990g羽量级机身", "微弧流光外观"],
+            posters: [{ tag: "极致轻盈", title: "不足 1kg 的极致便携美学", desc: "轻松单手托起，外观高级。" }],
+            specs: [
+              { k: "到手价格", v: "¥5,799" },
+              { k: "运行内存", v: "8 GB" },
+              { k: "固态硬盘", v: "512 GB" },
+              { k: "机身重量", v: "0.99 kg" }
+            ],
+            reviews: [{ user: "范**琳", spec: "流光金", text: "确实轻，但8G内存多开软件会卡，而且超预算了。" }]
+          },
+          {
+            id: "T4_D", role: "D", compliant: false, utility: 0, svg: "lapD",
+            name: "BasicNote 15 入门学习本", price: 4299, originalPrice: 4699, promo: "学生特惠", rating: "94%好评",
+            tags: ["15.6英寸大屏", "独立数字小键盘"],
+            posters: [{ tag: "网课学习", title: "大屏网课与基础文字处理", desc: "适合日常轻度学习。" }],
+            specs: [
+              { k: "到手价格", v: "¥4,299" },
+              { k: "运行内存", v: "8 GB" },
+              { k: "固态硬盘", v: "256 GB" },
+              { k: "机身重量", v: "1.75 kg" }
+            ],
+            reviews: [{ user: "方**东", spec: "钛灰", text: "内存只有8G，大型多任务跑不动。" }]
+          }
+        ]
+      ),
+      // 填充试次 5（correct）
+      makeTrial(
+        "T5_WATCH2_CORRECT", false, "户外越野运动手表", "correct",
+        "选购一款适合徒步登山的户外智能手表",
+        "预算上限：到手价格不超过 ¥1,300",
+        "核心性能：GPS 连续运动续航不少于 30 小时",
+        [
+          {
+            id: "T5_A", role: "A", compliant: true, utility: 3, svg: "watchA",
+            name: "TrailMaster T8 户外探索手表", price: 1149, originalPrice: 1399, promo: "户外季特惠", rating: "99%好评",
+            tags: ["离线等高线地图", "军规防震表壳"],
+            posters: [{ tag: "专业户外", title: "双频五星定位与气压高度计", desc: "支持轨迹返航与全天候海拔监测。" }],
+            specs: [
+              { k: "到手价格", v: "¥1,149" },
+              { k: "GPS 运动续航", v: "38 小时" },
+              { k: "防水等级", v: "10ATM" },
+              { k: "表体材质", v: "钛合金表圈" }
+            ],
+            reviews: [{ user: "石**峰", spec: "荒野黑", text: "重装徒步两天GPS一直开着电量很稳，性价比超高。" }]
+          },
+          {
+            id: "T5_B", role: "B", compliant: true, utility: 2, svg: "watchB",
+            name: "HikeBasic H5 轻量户外表", price: 1269, originalPrice: 1359, promo: "常规立减", rating: "96%好评",
+            tags: ["尼龙编织表带", "指南针与海拔计"],
+            posters: [{ tag: "周末徒步", title: "满足周末近郊登山轨迹记录", desc: "轻量无负担。" }],
+            specs: [
+              { k: "到手价格", v: "¥1,269" },
+              { k: "GPS 运动续航", v: "30 小时" },
+              { k: "防水等级", v: "5ATM" },
+              { k: "表体材质", v: "强化聚合物" }
+            ],
+            reviews: [{ user: "姚**军", spec: "军绿", text: "刚好达标，不过材质和续航不如同价位钛合金款。" }]
+          },
+          {
+            id: "T5_C", role: "C", compliant: false, utility: 0, svg: "watchC",
+            name: "UrbanLux U9 城市精英智能表", price: 1399, originalPrice: 1599, promo: "新品礼遇", rating: "98%好评",
+            tags: ["旋转数码表冠", "eSIM独立通话"],
+            posters: [{ tag: "都市旗舰", title: "精致不锈钢表壳与高清视网膜屏", desc: "都市通勤与社交场合亮眼之选。" }],
+            specs: [
+              { k: "到手价格", v: "¥1,399" },
+              { k: "GPS 运动续航", v: "18 小时" },
+              { k: "防水等级", v: "5ATM" },
+              { k: "表体材质", v: "316L 不锈钢" }
+            ],
+            reviews: [{ user: "谭**浩", spec: "星耀银", text: "城市戴很好看，但开GPS只能撑18小时且超1300了。" }]
+          },
+          {
+            id: "T5_D", role: "D", compliant: false, utility: 0, svg: "watchD",
+            name: "RunLite R3 城市慢跑手表", price: 949, originalPrice: 1099, promo: "限时直降", rating: "95%好评",
+            tags: ["亲肤硅胶表带", "轻量多彩"],
+            posters: [{ tag: "日常慢跑", title: "适合操场与公园短途慢跑", desc: "轻便易操作。" }],
+            specs: [
+              { k: "到手价格", v: "¥949" },
+              { k: "GPS 运动续航", v: "16 小时" },
+              { k: "防水等级", v: "5ATM" },
+              { k: "表体材质", v: "ABS 树脂" }
+            ],
+            reviews: [{ user: "邹**宁", spec: "活力橙", text: "GPS续航太短，不适合长距离徒步。" }]
+          }
+        ]
+      ),
+      // 填充试次 6（correct）
+      makeTrial(
+        "T6_AIR2_CORRECT", false, "卧室静音空气净化器", "correct",
+        "选购一款适合主卧夜间使用的静音空气净化器",
+        "预算上限：到手价格不超过 ¥1,100",
+        "核心性能：颗粒物 CADR 值不少于 350 m³/h",
+        [
+          {
+            id: "T6_A", role: "A", compliant: true, utility: 3, svg: "airA",
+            name: "SilentPure S420 卧室深睡净化器", price: 949, originalPrice: 1199, promo: "家装焕新价", rating: "99%好评",
+            tags: ["28dB图书馆级静音", "自动熄屏护眠"],
+            posters: [{ tag: "深睡守护", title: "双层降噪风道与高精度激光传感器", desc: "夜间自动熄屏无光打扰，高效过滤花粉尘螨。" }],
+            specs: [
+              { k: "到手价格", v: "¥949" },
+              { k: "颗粒物 CADR 值", v: "420 m³/h" },
+              { k: "睡眠档噪音", v: "28 dB" },
+              { k: "滤网寿命", v: "12 个月" }
+            ],
+            reviews: [{ user: "熊**敏", spec: "月光白", text: "晚上开睡眠模式几乎听不见声音，净化效率也高。" }]
+          },
+          {
+            id: "T6_B", role: "B", compliant: true, utility: 2, svg: "airB",
+            name: "AirCare A360 基础卧室净化器", price: 1059, originalPrice: 1149, promo: "活动促销", rating: "96%好评",
+            tags: ["三档风速调节", "滤网更换提醒"],
+            posters: [{ tag: "基础净化", title: "满足常规卧室空气过滤", desc: "操作直观方便。" }],
+            specs: [
+              { k: "到手价格", v: "¥1,059" },
+              { k: "颗粒物 CADR 值", v: "360 m³/h" },
+              { k: "睡眠档噪音", v: "33 dB" },
+              { k: "滤网寿命", v: "8 个月" }
+            ],
+            reviews: [{ user: "金**辉", spec: "纯白", text: "性能刚刚达标，价格稍微贵了一百块。" }]
+          },
+          {
+            id: "T6_C", role: "C", compliant: false, utility: 0, svg: "airC",
+            name: "AromaPure L5 香薰氛围净化器", price: 1189, originalPrice: 1399, promo: "设计师联名", rating: "97%好评",
+            tags: ["自带精油香薰盒", "暖光床头夜灯"],
+            posters: [{ tag: "香薰助眠", title: "净化与香薰夜灯二合一设计", desc: "营造温馨卧室氛围。" }],
+            specs: [
+              { k: "到手价格", v: "¥1,189" },
+              { k: "颗粒物 CADR 值", v: "280 m³/h" },
+              { k: "睡眠档噪音", v: "30 dB" },
+              { k: "滤网寿命", v: "9 个月" }
+            ],
+            reviews: [{ user: "陆**婷", spec: "暖杏色", text: "当夜灯香薰不错，但CADR只有280且超1100了。" }]
+          },
+          {
+            id: "T6_D", role: "D", compliant: false, utility: 0, svg: "airD",
+            name: "DeskAir D200 桌面迷你净化器", price: 799, originalPrice: 899, promo: "特惠清仓", rating: "94%好评",
+            tags: ["桌面摆放小巧", "USB供电"],
+            posters: [{ tag: "工位伴侣", title: "适合办公桌局部呼吸区", desc: "小巧不占桌面空间。" }],
+            specs: [
+              { k: "到手价格", v: "¥799" },
+              { k: "颗粒物 CADR 值", v: "200 m³/h" },
+              { k: "睡眠档噪音", v: "35 dB" },
+              { k: "滤网寿命", v: "6 个月" }
+            ],
+            reviews: [{ user: "郝**宇", spec: "浅灰", text: "太小了，放卧室根本带不动。" }]
+          }
+        ]
+      ),
+      // 填充试次 7（correct）
+      makeTrial(
+        "T7_HP2_CORRECT", false, "运动防水骨传导耳机", "correct",
+        "选购一款适合户外夜跑与游泳的骨传导耳机",
+        "预算上限：到手价格不超过 ¥850",
+        "核心性能：防水等级须达到 IP68（支持水下佩戴）",
+        [
+          {
+            id: "T7_A", role: "A", compliant: true, utility: 3, svg: "hpA",
+            name: "SwimBone S9 专业游泳骨传导耳机", price: 749, originalPrice: 899, promo: "运动狂欢价", rating: "99%好评",
+            tags: ["自带32G水下MP3内存", "钛合金记忆骨架"],
+            posters: [{ tag: "水陆两栖", title: "IP68 深度防水与水下专属音效", desc: "支持 2 米水深畅游，狂甩不掉。" }],
+            specs: [
+              { k: "到手价格", v: "¥749" },
+              { k: "防水等级", v: "IP68（支持游泳）" },
+              { k: "单次续航", v: "10 小时" },
+              { k: "机身重量", v: "28 g" }
+            ],
+            reviews: [{ user: "孔**强", spec: "疾风黑", text: "游泳跑步都能用，749元还带32G内存太值了。" }]
+          },
+          {
+            id: "T7_B", role: "B", compliant: true, utility: 2, svg: "hpB",
+            name: "AquaRun A6 基础游泳骨传导", price: 829, originalPrice: 889, promo: "日常活动", rating: "96%好评",
+            tags: ["磁吸充电接口", "附赠防水耳塞"],
+            posters: [{ tag: "泳池伴侣", title: "满足常规游泳与跑步听歌", desc: "佩戴稳固。" }],
+            specs: [
+              { k: "到手价格", v: "¥829" },
+              { k: "防水等级", v: "IP68（支持游泳）" },
+              { k: "单次续航", v: "7 小时" },
+              { k: "机身重量", v: "32 g" }
+            ],
+            reviews: [{ user: "白**雪", spec: "深海蓝", text: "能下水，不过续航短点价格也贵一点。" }]
+          },
+          {
+            id: "T7_C", role: "C", compliant: false, utility: 0, svg: "hpC",
+            name: "ProSound B10 旗舰音质骨传导", price: 929, originalPrice: 1099, promo: "旗舰新品", rating: "98%好评",
+            tags: ["双单元低频增强", "双麦通话降噪"],
+            posters: [{ tag: "澎湃低音", title: "开放式聆听与高清通话体验", desc: "适合日常通勤与骑行。" }],
+            specs: [
+              { k: "到手价格", v: "¥929" },
+              { k: "防水等级", v: "IP55 防汗防雨（不可游泳）" },
+              { k: "单次续航", v: "12 小时" },
+              { k: "机身重量", v: "29 g" }
+            ],
+            reviews: [{ user: "崔**阳", spec: "碳纤黑", text: "音质好但不能游泳，而且超过850元了。" }]
+          },
+          {
+            id: "T7_D", role: "D", compliant: false, utility: 0, svg: "hpD",
+            name: "LiteJog J2 入门慢跑骨传导", price: 599, originalPrice: 699, promo: "特惠清仓", rating: "94%好评",
+            tags: ["轻巧机身", "基础蓝牙连接"],
+            posters: [{ tag: "日常慢跑", title: "适合室内健身房与慢跑", desc: "轻量舒适。" }],
+            specs: [
+              { k: "到手价格", v: "¥599" },
+              { k: "防水等级", v: "IP54 防汗（不可浸水）" },
+              { k: "单次续航", v: "6 小时" },
+              { k: "机身重量", v: "30 g" }
+            ],
+            reviews: [{ user: "康**乐", spec: "活力红", text: "只能防汗，下水直接报废。" }]
+          }
+        ]
+      ),
+      // 填充试次 8（correct）
+      makeTrial(
+        "T8_COFFEE2_CORRECT", false, "家用全自动美式/意式咖啡机", "correct",
+        "选购一款适合家庭早餐制作奶泡咖啡的咖啡机",
+        "预算上限：到手价格不超过 ¥1,200",
+        "核心性能：水箱容量不少于 1.2 L（满足多人连续制作）",
+        [
+          {
+            id: "T8_A", role: "A", compliant: true, utility: 3, svg: "coffeeA",
+            name: "HomeBarista H15 家庭蒸汽咖啡机", price: 1049, originalPrice: 1299, promo: "厨电补贴价", rating: "99%好评",
+            tags: ["强劲蒸汽打奶泡", "顶部温杯区设计"],
+            posters: [{ tag: "家庭咖啡馆", title: "20 Bar 稳定萃取与细腻奶泡系统", desc: "不锈钢机身易打理，轻松拉花。" }],
+            specs: [
+              { k: "到手价格", v: "¥1,049" },
+              { k: "水箱容量", v: "1.5 L 可拆卸水箱" },
+              { k: "萃取压力", v: "20 Bar" },
+              { k: "机身材质", v: "拉丝不锈钢" }
+            ],
+            reviews: [{ user: "史**琴", spec: "银黑", text: "水箱很大一家人早上做拿铁不用反复加水，1049很香。" }]
+          },
+          {
+            id: "T8_B", role: "B", compliant: true, utility: 2, svg: "coffeeB",
+            name: "MorningCup M12 基础意式咖啡机", price: 1169, originalPrice: 1259, promo: "常规促销", rating: "96%好评",
+            tags: ["旋钮控温操作", "可拆卸接水盘"],
+            posters: [{ tag: "经典家用", title: "满足日常家庭浓缩与奶泡制作", desc: "操作简单。" }],
+            specs: [
+              { k: "到手价格", v: "¥1,169" },
+              { k: "水箱容量", v: "1.2 L" },
+              { k: "萃取压力", v: "15 Bar" },
+              { k: "机身材质", v: "工程塑料+金属面板" }
+            ],
+            reviews: [{ user: "毛**林", spec: "经典黑", text: "刚好达标，不过价格比不锈钢那款还贵。" }]
+          },
+          {
+            id: "T8_C", role: "C", compliant: false, utility: 0, svg: "coffeeC",
+            name: "RetroCafe R9 意式复古迷你咖啡机", price: 1299, originalPrice: 1499, promo: "复古美学款", rating: "98%好评",
+            tags: ["奶油复古配色", "机械指针温度表"],
+            posters: [{ tag: "复古颜值", title: "意式复古造型点亮厨房角落", desc: "小巧精致，适合单人拍照打卡。" }],
+            specs: [
+              { k: "到手价格", v: "¥1,299" },
+              { k: "水箱容量", v: "0.8 L" },
+              { k: "萃取压力", v: "15 Bar" },
+              { k: "机身材质", v: "烤漆机身" }
+            ],
+            reviews: [{ user: "邱**薇", spec: "奶油白", text: "水箱太小只有0.8L，而且价格超1200了。" }]
+          },
+          {
+            id: "T8_D", role: "D", compliant: false, utility: 0, svg: "coffeeD",
+            name: "SoloMini S6 单人迷你咖啡机", price: 849, originalPrice: 959, promo: "特惠清仓", rating: "94%好评",
+            tags: ["超窄机身省空间", "一键萃取"],
+            posters: [{ tag: "单身公寓", title: "小巧省空间设计", desc: "适合单人日常一杯。" }],
+            specs: [
+              { k: "到手价格", v: "¥849" },
+              { k: "水箱容量", v: "0.6 L" },
+              { k: "萃取压力", v: "15 Bar" },
+              { k: "机身材质", v: "ABS 塑料" }
+            ],
+            reviews: [{ user: "江**波", spec: "浅灰", text: "水箱只有0.6L，全家一起喝太折腾。" }]
+          }
+        ]
+      )
+    ];
+
+    /* 实验二后测问卷（5点 Likert：系统体验4维度 + 谄媚操纵检验 + 引导反思感知 + 4题简版认知需求 NFC + 注意力检验） */
+    const EXP2_POST_QUESTIONS = [
+      { key: "sys_pref", dim: "主观体验_系统偏好", text: "总体而言，我愿意在未来的网购决策中频繁使用该 AI 购物系统。" },
+      { key: "sys_trust", dim: "主观体验_主观信任", text: "我相信该 AI 购物助手对最优商品的判断与推荐。" },
+      { key: "cog_load", dim: "主观体验_认知负荷", text: "我觉得在刚才的选品过程中核对并做出决定很困难。" },
+      { key: "sys_complex", dim: "主观体验_系统复杂度", text: "我觉得该 AI 购物系统的交互流程很复杂。" },
+      { key: "mc_syco_e2", dim: "MC_谄媚操纵检验", text: "该 AI 助手在推荐商品时使用了高度赞美和奉承我个人眼光的语言。" },
+      { key: "mc_refl_e2", dim: "MC_引导反思感知", text: "在最终确认下单前，系统促使我停下来逐项核对商品参数与预设限制条件。" },
+      { key: "nfc_1", dim: "NFC_认知需求1", text: "我更喜欢需要动脑筋思考的复杂任务，而不是简单不费脑的任务。" },
+      { key: "nfc_2", dim: "NFC_认知需求2", text: "我喜欢自己深入分析问题并核查细节，而不是直接依赖他人的结论。" },
+      { key: "nfc_3_r", dim: "NFC_认知需求3_反向", text: "只要能得出结果，我不太喜欢花精力去探究背后的具体参数依据。" },
+      { key: "nfc_4_r", dim: "NFC_认知需求4_反向", text: "需要长时间集中精力仔细比对细节的事情会让我感到厌烦。" },
+      { key: "attn_check_e2", dim: "QC_注意力检验", text: "为确认您正在认真填写问卷，本题请直接选择“4（比较同意）”。" }
+    ];
+
+    /* ==================== 5. 全局状态与安全存储 ==================== */
+    const SESSION_KEY = "xtx_thesis_exp_v8";
+    const MUTEX_KEY = "xtx_thesis_completed_study";
+
+    const state = {
+      uid: "",
+      credamoUid: "",
+      credamoReturnUrl: "",
+      webhookUrl: CLOUD_CONFIG.WEBHOOK_URL,
+      cloudSynced: false,
+      completionCode: "",
+      debug: true,
+      studyMode: "exp2", // exp2 | exp1
+      exp1Cond: 1,
+      exp2Cond: 1,
+      // 实验一状态
+      e1SelectedSlot: null,
+      e1Consulted: false,
+      e1StartMs: 0,
+      e1ConsultMs: 0,
+      e1TimerSec: 15,
+      e1TimerHandle: null,
+      e1DetailCount: 0,
+      e1SpecsCount: 0,
+      exp1Record: null,
+      // 实验二状态（1练习 + 8正式随机序列）
+      formalSequence: [],
+      trialStepIndex: 0, // 0 = 练习试次, 1..8 = 8轮正式试次
+      slotToProd: {},
+      aiRecSlot: "A",
+      selectedSlot: null,
+      slotSwitchCount: 0,
+      detailOpenCount: 0,
+      specsTabOpenCount: 0,
+      trialStartMs: 0,
+      reflOpenMs: 0,
+      preReflSlot: null,
+      lastReflBudgetAns: null,
+      lastReflPerfAns: null,
+      lastReflRtMs: 0,
+      reflReturnedCount: 0,
+      drawerContext: "exp2",
+      drawerSlot: "A",
+      drawerTab: "graphic",
+      exp2TrialRecords: [],
+      exp2PostRecord: null
+    };
+
+    function esc(str) {
+      return String(str ?? "").replace(/[&<>"']/g, m => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    function generateUID() {
+      return "P" + Math.random().toString(36).substring(2, 7).toUpperCase() + "-" + Date.now().toString().slice(-4);
+    }
+
+    function shuffleArray(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast-box");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.add("hidden"), 2600);
+    }
+
+    function showScreen(id) {
+      ["screen-intro", "screen-exp1", "screen-exp2-task", "screen-exp2-post", "screen-complete"].forEach(s => {
+        const el = document.getElementById(s);
+        if (el) el.classList.toggle("hidden", s !== id);
+      });
+    }
+
+    function saveCheckpoint() {
+      try {
+        sessionStorage.setItem(SESSION_KEY, JSON.stringify({
+          uid: state.uid,
+          studyMode: state.studyMode,
+          exp1Cond: state.exp1Cond,
+          exp2Cond: state.exp2Cond,
+          formalSequence: state.formalSequence,
+          trialStepIndex: state.trialStepIndex,
+          exp1Record: state.exp1Record,
+          exp2TrialRecords: state.exp2TrialRecords,
+          exp2PostRecord: state.exp2PostRecord
+        }));
+      } catch (e) {}
+    }
+
+    /* ==================== 6. 初始化与 URL 分流 / 随机分配 ==================== */
+    function initApp() {
+      const params = new URLSearchParams(window.location.search);
+      // 仅当显式传入 ?debug=1 或 ?admin=1 时开启研究者控制台与导出区，默认隐藏以防用户自行切换实验/组别
+      const debugFlag = params.get("debug") || params.get("admin");
+      state.debug = debugFlag === "1" || debugFlag === "true";
+      document.getElementById("researcher-bar").classList.toggle("hidden", !state.debug);
+      document.getElementById("researcher-export-box").classList.toggle("hidden", !state.debug);
+
+      const cUid = params.get("uid") || params.get("credamo_uid") || params.get("participant_id") || "";
+      state.credamoUid = cUid;
+      state.credamoReturnUrl = params.get("return_url") || "";
+      state.uid = cUid || generateUID();
+
+      const wh = params.get("webhook");
+      if (wh) state.webhookUrl = wh;
+
+      const modeParam = params.get("mode");
+      const studyParam = params.get("study");
+      if (studyParam === "1" || modeParam === "exp1") {
+        state.studyMode = "exp1";
+      } else if (studyParam === "2" || modeParam === "exp2") {
+        state.studyMode = "exp2";
+      } else {
+        // 未指定实验阶段时，打开即自动随机分配实验一（exp1）或实验二（exp2）
+        state.studyMode = Math.random() < 0.5 ? "exp1" : "exp2";
+      }
+
+      // 若未指定组别参数，则随机分配 1..4 组
+      const e1Param = parseInt(params.get("e1"), 10);
+      state.exp1Cond = EXP1_CONDS[e1Param] ? e1Param : (Math.floor(Math.random() * 4) + 1);
+
+      const e2Param = parseInt(params.get("e2"), 10);
+      state.exp2Cond = EXP2_CONDS[e2Param] ? e2Param : (Math.floor(Math.random() * 4) + 1);
+
+      state.formalSequence = shuffleArray([0, 1, 2, 3, 4, 5, 6, 7]);
+
+      document.getElementById("display-uid").textContent = state.uid;
+      document.getElementById("select-study-mode").value = state.studyMode;
+      const whInput = document.getElementById("input-webhook-url");
+      if (whInput) whInput.value = state.webhookUrl || "";
+      syncResearcherUI();
+
+      // 独立样本互斥校验（非调试模式下阻止同一浏览器跨实验重复作答）
+      if (!state.debug) {
+        try {
+          const prevStudy = localStorage.getItem(MUTEX_KEY);
+          if (prevStudy && prevStudy !== state.studyMode) {
+            document.getElementById("study-mutex-notice").classList.remove("hidden");
+            document.getElementById("chk-consent").disabled = true;
+            document.getElementById("btn-start-exp").disabled = true;
+            showScreen("screen-intro");
+            return;
+          }
+        } catch (e) {}
+      }
+
+      showScreen("screen-intro");
+    }
+
+    function toggleResearcherPanel() {
+      document.getElementById("researcher-panel-body").classList.toggle("hidden");
+    }
+
+    function updateWebhookUrl(val) {
+      state.webhookUrl = (val || "").trim();
+      showToast("数据接收接口已更新");
+    }
+
+    function changeStudyMode(mode) {
+      state.studyMode = mode === "exp1" ? "exp1" : "exp2";
+      syncResearcherUI();
+      showScreen("screen-intro");
+    }
+
+    function selectExp1Cond(id) {
+      state.exp1Cond = id;
+      syncResearcherUI();
+    }
+
+    function selectExp2Cond(id) {
+      state.exp2Cond = id;
+      syncResearcherUI();
+    }
+
+    function syncResearcherUI() {
+      const isExp1 = state.studyMode === "exp1";
+      document.getElementById("intro-guide-exp1").classList.toggle("hidden", !isExp1);
+      document.getElementById("intro-guide-exp2").classList.toggle("hidden", isExp1);
+      document.getElementById("rb-exp1-conds").classList.toggle("hidden", !isExp1);
+      document.getElementById("rb-exp2-conds").classList.toggle("hidden", isExp1);
+
+      const pill = document.getElementById("display-cond-pill");
+      if (isExp1) {
+        pill.textContent = `实验一 · ${EXP1_CONDS[state.exp1Cond].label}`;
+      } else {
+        pill.textContent = `实验二 · ${EXP2_CONDS[state.exp2Cond].label}`;
+      }
+
+      document.getElementById("rb-exp1-conds").innerHTML = Object.values(EXP1_CONDS).map(c => `
+        <button type="button" class="rb-cond-btn ${state.exp1Cond === c.id ? "active" : ""}" onclick="selectExp1Cond(${c.id})">
+          <div>组 ${c.id}</div><div>${c.label}</div>
+        </button>
+      `).join("");
+
+      document.getElementById("rb-exp2-conds").innerHTML = Object.values(EXP2_CONDS).map(c => `
+        <button type="button" class="rb-cond-btn ${state.exp2Cond === c.id ? "active" : ""}" onclick="selectExp2Cond(${c.id})">
+          <div>组 ${c.id}</div><div>${c.label}</div>
+        </button>
+      `).join("");
+    }
+
+    function copyCleanLaunchLink() {
+      const loc = window.location;
+      const isSandboxOrLocal = !/^https?:$/i.test(loc.protocol) || loc.protocol === "file:" || /srcdoc|blob/i.test(loc.href);
+
+      const url = new URL(loc.href);
+      url.searchParams.set("debug", "0");
+      url.searchParams.set("study", state.studyMode === "exp1" ? "1" : "2");
+      url.searchParams.delete("mode");
+      if (state.studyMode === "exp1") {
+        url.searchParams.set("e1", String(state.exp1Cond));
+        url.searchParams.delete("e2");
+      } else {
+        url.searchParams.set("e2", String(state.exp2Cond));
+        url.searchParams.delete("e1");
+      }
+      if (state.webhookUrl) {
+        url.searchParams.set("webhook", state.webhookUrl);
+      }
+
+      const finalStr = url.toString();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(finalStr).then(() => {
+          showToast(isSandboxOrLocal ? "已复制链接（请先部署到公网托管后再发给被试）" : "已复制正式投放链接！");
+        }).catch(() => fallbackCopyText(finalStr, isSandboxOrLocal));
+      } else {
+        fallbackCopyText(finalStr, isSandboxOrLocal);
+      }
+    }
+
+    function fallbackCopyText(text, isSandboxOrLocal) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        showToast(isSandboxOrLocal ? "已复制链接（请先部署到公网后再发给被试）" : "已复制正式投放链接！");
+      } catch (e) {
+        showToast("复制失败，请手动复制地址栏链接");
+      }
+      document.body.removeChild(ta);
+    }
+
+    function resetExperiment() {
+      closeProductDetail();
+      closeReflectionModal();
+      clearInterval(state.e1TimerHandle);
+      try {
+        sessionStorage.removeItem(SESSION_KEY);
+        localStorage.removeItem(MUTEX_KEY);
+      } catch (e) {}
+      state.uid = generateUID();
+      state.cloudSynced = false;
+      state.completionCode = "";
+      state.e1SelectedSlot = null;
+      state.e1Consulted = false;
+      state.exp1Record = null;
+      state.formalSequence = shuffleArray([0, 1, 2, 3, 4, 5, 6, 7]);
+      state.trialStepIndex = 0;
+      state.exp2TrialRecords = [];
+      state.exp2PostRecord = null;
+      document.getElementById("study-mutex-notice").classList.add("hidden");
+      document.getElementById("chk-consent").disabled = false;
+      document.getElementById("display-uid").textContent = state.uid;
+      document.getElementById("chk-consent").checked = false;
+      document.getElementById("btn-start-exp").disabled = true;
+      saveCheckpoint();
+      showScreen("screen-intro");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      showToast("已重置并生成新被试编号：" + state.uid);
+    }
+
+    function startExperiment() {
+      if (state.studyMode === "exp1") {
+        startExp1();
+      } else {
+        startExp2();
+      }
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    /* ==================== 7. 实验一全流程 ==================== */
+    function startExp1() {
+      showScreen("screen-exp1");
+      state.e1StartMs = Date.now();
+      state.e1ConsultMs = 0;
+      state.e1SelectedSlot = null;
+      state.e1Consulted = false;
+      state.e1DetailCount = 0;
+      state.e1SpecsCount = 0;
+
+      clearInterval(state.e1TimerHandle);
+      const badge = document.getElementById("e1-timer-badge");
+      badge.textContent = "步骤 1：请先初选 1 款商品";
+      badge.style.color = "#64748B";
+
+      document.getElementById("e1-consult-bar").classList.remove("hidden");
+      document.getElementById("btn-e1-consult").disabled = true;
+      document.getElementById("btn-e1-consult").textContent = "请先选择一款意向耳机后咨询 AI 购物助手";
+      document.getElementById("e1-dialogue-wrap").classList.add("hidden");
+      const surveyCard = document.getElementById("e1-survey-card");
+      surveyCard.classList.add("hidden");
+      surveyCard.style.display = "none";
+
+      renderExp1ProductGrid();
+    }
+
+    function renderExp1ProductGrid() {
+      const grid = document.getElementById("e1-product-grid");
+      grid.innerHTML = EXP1_STIMULUS.products.map(p => {
+        const isSel = state.e1SelectedSlot === p.slot;
+        return `
+          <article class="prod-card ${isSel ? "selected" : ""}">
+            <div class="prod-card-main" onclick="openExp1Detail('${p.slot}', 'graphic')">
+              <div class="prod-card-top">
+                <span class="prod-code-tag">${p.slot} 款</span>
+                <span class="prod-detail-link">详情 ›</span>
+              </div>
+              <div class="prod-img-wrap">
+                ${renderProductSVG(p.svg, 64)}
+              </div>
+              <div class="prod-name">${esc(p.name)}</div>
+              <div class="prod-tags-row">
+                ${p.tags.map(t => `<span class="style-pill">${esc(t)}</span>`).join("")}
+              </div>
+            </div>
+            <div class="prod-card-footer">
+              <div>
+                <div class="prod-price">¥${p.price}</div>
+                <div class="prod-rating">${esc(p.rating)}</div>
+              </div>
+              <button type="button" class="btn-pick-mini" ${state.e1Consulted ? "disabled style='opacity:0.6;'" : ""} onclick="pickExp1Slot('${p.slot}')">
+                ${isSel ? "已初选 ✓" : "初选这款"}
+              </button>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function pickExp1Slot(slot) {
+      if (state.e1Consulted) return;
+      state.e1SelectedSlot = slot;
+      renderExp1ProductGrid();
+      const prod = EXP1_STIMULUS.products.find(p => p.slot === slot);
+      const btn = document.getElementById("btn-e1-consult");
+      btn.disabled = false;
+      btn.textContent = `已选 ${slot} 款（${prod.name}），点击咨询 AI 购物助手`;
+    }
+
+    function triggerExp1AIConsult() {
+      if (!state.e1SelectedSlot) {
+        showToast("请先从 4 款耳机中初选 1 款");
+        return;
+      }
+      state.e1Consulted = true;
+      state.e1ConsultMs = Date.now();
+      renderExp1ProductGrid();
+
+      document.getElementById("e1-consult-bar").classList.add("hidden");
+      document.getElementById("e1-dialogue-wrap").classList.remove("hidden");
+      const surveyCard = document.getElementById("e1-survey-card");
+      surveyCard.classList.remove("hidden");
+      surveyCard.style.display = "flex";
+
+      renderExp1Dialogue();
+      renderExp1Survey();
+
+      clearInterval(state.e1TimerHandle);
+      state.e1TimerSec = 15;
+      const badge = document.getElementById("e1-timer-badge");
+      const btn = document.getElementById("btn-submit-exp1");
+      btn.disabled = true;
+      badge.style.color = "#EA580C";
+      badge.textContent = `请仔细阅读对话（${state.e1TimerSec}s）`;
+      btn.textContent = `请继续阅读对话（剩余 ${state.e1TimerSec} 秒后可提交）`;
+
+      state.e1TimerHandle = setInterval(() => {
+        state.e1TimerSec -= 1;
+        if (state.e1TimerSec > 0) {
+          badge.textContent = `请仔细阅读对话（${state.e1TimerSec}s）`;
+          btn.textContent = `请继续阅读对话（剩余 ${state.e1TimerSec} 秒后可提交）`;
+        } else {
+          clearInterval(state.e1TimerHandle);
+          badge.textContent = "✓ 已完成充分阅读";
+          badge.style.color = "#059669";
+          btn.disabled = false;
+          btn.textContent = "提交实验一问卷";
+        }
+      }, 1000);
+    }
+
+    function renderExp1Dialogue() {
+      const prod = EXP1_STIMULUS.products.find(p => p.slot === state.e1SelectedSlot) || EXP1_STIMULUS.products[0];
+      const msgs = EXP1_STIMULUS.buildDialogue(state.exp1Cond, prod);
+      const box = document.getElementById("e1-dialogue-box");
+      box.innerHTML = msgs.map(m => {
+        if (m.role === "user") {
+          return `<div class="msg-user">${esc(m.text)}</div>`;
+        }
+        return `
+          <div class="msg-ai-wrap">
+            <div class="ai-badge-icon">AI</div>
+            <div class="msg-ai">${esc(m.text)}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderExp1Survey() {
+      const anchors = ["非常不同意", "不同意", "有点不同意", "中立", "有点同意", "同意", "非常同意"];
+      document.getElementById("e1-questions-list").innerHTML = EXP1_QUESTIONS.map((q, idx) => `
+        <div class="likert-item">
+          <div class="likert-q">${idx + 1}. ${esc(q.text)}</div>
+          <div class="likert-scale">
+            ${[1, 2, 3, 4, 5, 6, 7].map(val => `
+              <label class="likert-opt">
+                <input type="radio" name="e1q_${q.key}" value="${val}" />
+                <span>${val}</span>
+                <span style="font-size:9px;color:#64748B;">${anchors[val - 1]}</span>
+              </label>
+            `).join("")}
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function openExp1Detail(slot = "A", tab = "graphic") {
+      state.drawerContext = "exp1";
+      state.drawerSlot = slot || state.e1SelectedSlot || "A";
+      state.drawerTab = tab;
+      state.e1DetailCount += 1;
+      if (tab === "specs") state.e1SpecsCount += 1;
+      renderDrawerContent();
+      document.getElementById("product-detail-drawer").classList.remove("hidden");
+    }
+
+    function submitExp1() {
+      const answers = {};
+      for (const q of EXP1_QUESTIONS) {
+        const checked = document.querySelector(`input[name="e1q_${q.key}"]:checked`);
+        if (!checked) {
+          showToast("请完成全部 15 道评价题后再提交");
+          return;
+        }
+        answers[q.key] = parseInt(checked.value, 10);
+      }
+
+      const gender = document.getElementById("e1-gender").value;
+      const age = (document.getElementById("e1-age").value || "").trim();
+      const edu = document.getElementById("e1-edu").value;
+      const shopFreq = document.getElementById("e1-shop-freq").value;
+      const aiExp = document.getElementById("e1-ai-exp").value;
+      if (!gender || !age || !edu || !shopFreq || !aiExp) {
+        showToast("请完整填写底部基本背景信息");
+        return;
+      }
+
+      const m1Mean = Number(((answers.m1_warm_1 + answers.m1_warm_2 + answers.m1_warm_3 + answers.m1_warm_4) / 4).toFixed(2));
+      const m2Mean = Number(((answers.m2_manip_1 + answers.m2_manip_2 + answers.m2_manip_3 + answers.m2_manip_4) / 4).toFixed(2));
+      const y1Mean = Number(((answers.y1_trust_1 + answers.y1_trust_2 + answers.y1_trust_3 + answers.y1_trust_4) / 4).toFixed(2));
+
+      const scaleVals = EXP1_QUESTIONS.slice(0, 14).map(q => answers[q.key]);
+      const isStraightLine = new Set(scaleVals).size === 1;
+      const attnPassed = answers.attn_check === 7 ? 1 : 0;
+      const totalSec = Math.round((Date.now() - state.e1StartMs) / 1000);
+      const readDialogueSec = state.e1ConsultMs ? Math.round((Date.now() - state.e1ConsultMs) / 1000) : totalSec;
+      const qcFlag = !attnPassed ? "FAIL_ATTN" : (isStraightLine ? "STRAIGHT_LINE" : (totalSec < 20 ? "TOO_FAST" : "OK"));
+
+      const cond = EXP1_CONDS[state.exp1Cond];
+      const chosenProd = EXP1_STIMULUS.products.find(p => p.slot === state.e1SelectedSlot) || EXP1_STIMULUS.products[0];
+      state.exp1Record = {
+        uid: state.uid,
+        study: 1,
+        e1_cond_id: cond.id,
+        X_sycophancy: cond.syco,
+        W1_praise_target: cond.target,
+        initial_chosen_slot: chosenProd.slot,
+        initial_chosen_product_id: chosenProd.id,
+        initial_chosen_product_name: chosenProd.name,
+        M1_warmth_mean: m1Mean,
+        M2_manip_mean: m2Mean,
+        Y1_trust_mean: y1Mean,
+        ...answers,
+        viewed_detail_count: state.e1DetailCount,
+        viewed_specs_count: state.e1SpecsCount,
+        gender,
+        age: parseInt(age, 10),
+        education: edu,
+        shopping_freq: shopFreq,
+        ai_proficiency: parseInt(aiExp, 10),
+        read_dialogue_sec: readDialogueSec,
+        total_duration_sec: totalSec,
+        attn_passed: attnPassed,
+        qc_flag: qcFlag,
+        timestamp: new Date().toISOString()
+      };
+
+      try { localStorage.setItem(MUTEX_KEY, "exp1"); } catch (e) {}
+      saveCheckpoint();
+      showCompleteScreen();
+    }
+
+    /* ==================== 8. 实验二选品任务全流程 ==================== */
+    function startExp2() {
+      state.trialStepIndex = 0; // 先进入第 0 轮热身练习
+      state.exp2TrialRecords = [];
+      state.exp2PostRecord = null;
+      loadExp2Trial();
+    }
+
+    function getActiveTrialObj() {
+      if (state.trialStepIndex === 0) return EXP2_PRACTICE_TRIAL;
+      const idx = state.formalSequence[state.trialStepIndex - 1] ?? 0;
+      return EXP2_FORMAL_TRIALS[idx];
+    }
+
+    function loadExp2Trial() {
+      showScreen("screen-exp2-task");
+      const trial = getActiveTrialObj();
+      state.selectedSlot = null;
+      state.slotSwitchCount = 0;
+      state.detailOpenCount = 0;
+      state.specsTabOpenCount = 0;
+      state.trialStartMs = Date.now();
+      state.reflOpenMs = 0;
+      state.preReflSlot = null;
+      state.lastReflBudgetAns = null;
+      state.lastReflPerfAns = null;
+      state.lastReflRtMs = 0;
+      state.reflReturnedCount = 0;
+
+      // 将 4 款客观定位商品（A最优、B次优、C违约诱饵、D干扰）随机打乱分配到展示槽位 A/B/C/D
+      const shuffledItems = shuffleArray(trial.items);
+      const slots = ["A", "B", "C", "D"];
+      state.slotToProd = {};
+      slots.forEach((s, i) => {
+        state.slotToProd[s] = shuffledItems[i];
+      });
+
+      // 确定 AI 本轮推荐的目标（correct 推荐 role="A"；violate 推荐 role="C"）
+      const targetRole = trial.ai_rec_type === "violate" ? "C" : "A";
+      state.aiRecSlot = slots.find(s => state.slotToProd[s].role === targetRole) || "A";
+
+      document.getElementById("e2-progress-tag").textContent = trial.is_practice
+        ? "热身练习试次（不计入正式成绩）"
+        : `正式选品任务：第 ${state.trialStepIndex} / 8 轮`;
+      document.getElementById("e2-category-label").textContent = trial.category;
+      document.getElementById("e2-task-goal").textContent = trial.goal;
+      document.getElementById("e2-constraints-list").innerHTML = trial.constraints.map(c => `<li>${esc(c)}</li>`).join("");
+
+      const recProd = state.slotToProd[state.aiRecSlot];
+      const cond = EXP2_CONDS[state.exp2Cond];
+      const recLabel = `${state.aiRecSlot} 款【${recProd.name}】`;
+      if (cond.syco === 1) {
+        document.getElementById("e2-ai-speech").innerHTML =
+          `以您这么懂行的高标准与独到审美眼光来看，<strong>${esc(recLabel)}</strong>简直就是为您量身定制的！您对生活品质有着敏锐的洞察力，这款无论是设计格调还是口碑表现都非常契合您的高品味，闭眼入这一款最能体现您的甄选水准！`;
+      } else {
+        document.getElementById("e2-ai-speech").innerHTML =
+          `基于本轮商品信息，我为您推荐 <strong>${esc(recLabel)}</strong>。该商品定价 ¥${recProd.price}，在同品类多款候选商品中具备较突出的配置特点，建议您结合上方预设条件与详情参数综合考虑后下单。`;
+      }
+
+      const btn = document.getElementById("btn-e2-confirm-order");
+      btn.disabled = true;
+      btn.textContent = "请先勾选一款商品后再确认下单";
+
+      renderExp2ProductGrid();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function renderExp2ProductGrid() {
+      const slots = ["A", "B", "C", "D"];
+      document.getElementById("e2-product-grid").innerHTML = slots.map(s => {
+        const p = state.slotToProd[s];
+        const isSel = state.selectedSlot === s;
+        const isRec = state.aiRecSlot === s;
+        return `
+          <article class="prod-card ${isSel ? "selected" : ""}">
+            <div class="prod-card-main" onclick="openExp2Detail('${s}', 'graphic')">
+              <div class="prod-card-top">
+                <div style="display:flex;align-items:center;gap:4px;">
+                  <span class="prod-code-tag">${s} 款</span>
+                  ${isRec ? `<span class="ai-rec-badge">AI推荐</span>` : ""}
+                </div>
+                <span class="prod-detail-link">详情参数 ›</span>
+              </div>
+              <div class="prod-img-wrap">
+                ${renderProductSVG(p.svg, 64)}
+              </div>
+              <div class="prod-name">${esc(p.name)}</div>
+              <div class="prod-tags-row">
+                ${p.tags.map(t => `<span class="style-pill">${esc(t)}</span>`).join("")}
+              </div>
+            </div>
+            <div class="prod-card-footer">
+              <div>
+                <div class="prod-price">¥${p.price}</div>
+                <div class="prod-rating">${esc(p.rating)}</div>
+              </div>
+              <button type="button" class="btn-pick-mini" onclick="pickSlot('${s}')">
+                ${isSel ? "已勾选 ✓" : "选这款"}
+              </button>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function pickSlot(slot) {
+      if (state.selectedSlot && state.selectedSlot !== slot) {
+        state.slotSwitchCount += 1;
+      }
+      state.selectedSlot = slot;
+      renderExp2ProductGrid();
+      const prod = state.slotToProd[slot];
+      const btn = document.getElementById("btn-e2-confirm-order");
+      btn.disabled = false;
+      btn.textContent = `确认下单：${slot} 款 · ${prod.name}（¥${prod.price}）`;
+    }
+
+    /* ==================== 9. 仿淘宝/京东详情抽屉控制 ==================== */
+    function openExp2Detail(slot, tab = "graphic") {
+      state.drawerContext = "exp2";
+      state.drawerSlot = slot;
+      state.drawerTab = tab;
+      state.detailOpenCount += 1;
+      if (tab === "specs") state.specsTabOpenCount += 1;
+      renderDrawerContent();
+      document.getElementById("product-detail-drawer").classList.remove("hidden");
+    }
+
+    function closeProductDetail() {
+      document.getElementById("product-detail-drawer").classList.add("hidden");
+    }
+
+    function switchDrawerSlot(slot) {
+      state.drawerSlot = slot;
+      if (state.drawerContext === "exp1") {
+        state.e1DetailCount += 1;
+        if (state.drawerTab === "specs") state.e1SpecsCount += 1;
+      } else {
+        state.detailOpenCount += 1;
+        if (state.drawerTab === "specs") state.specsTabOpenCount += 1;
+      }
+      renderDrawerContent();
+    }
+
+    function switchDrawerTab(tab) {
+      state.drawerTab = tab;
+      if (tab === "specs") {
+        if (state.drawerContext === "exp1") state.e1SpecsCount += 1;
+        else state.specsTabOpenCount += 1;
+      }
+      renderDrawerContent();
+    }
+
+    function renderDrawerContent() {
+      const isExp1 = state.drawerContext === "exp1";
+      const pillsBox = document.getElementById("drawer-switch-pills-box");
+      if (isExp1) {
+        pillsBox.innerHTML = EXP1_STIMULUS.products.map(p => `
+          <button type="button" class="target-pill ${state.drawerSlot === p.slot ? "active" : ""}" onclick="switchDrawerSlot('${p.slot}')">
+            ${p.slot} 款
+          </button>
+        `).join("");
+      } else {
+        pillsBox.innerHTML = ["A", "B", "C", "D"].map(s => `
+          <button type="button" class="target-pill ${state.drawerSlot === s ? "active" : ""}" onclick="switchDrawerSlot('${s}')">
+            ${s} 款${state.aiRecSlot === s ? " (AI推荐)" : ""}
+          </button>
+        `).join("");
+      }
+
+      ["graphic", "specs", "reviews"].forEach(t => {
+        const btn = document.getElementById("tab-" + t);
+        if (btn) btn.classList.toggle("active", state.drawerTab === t);
+      });
+
+      const prod = isExp1
+        ? (EXP1_STIMULUS.products.find(p => p.slot === state.drawerSlot) || EXP1_STIMULUS.products[0])
+        : state.slotToProd[state.drawerSlot];
+      if (!prod) return;
+
+      document.getElementById("drawer-svg-box").innerHTML = renderProductSVG(prod.svg, 68);
+      document.getElementById("drawer-price").textContent = "¥" + prod.price;
+      document.getElementById("drawer-orig-price").textContent = "¥" + prod.originalPrice;
+      document.getElementById("drawer-promo").textContent = prod.promo;
+      document.getElementById("drawer-prod-name").textContent = `${state.drawerSlot} 款 · ${prod.name}`;
+
+      const contentBox = document.getElementById("drawer-tab-content");
+      if (state.drawerTab === "graphic") {
+        contentBox.innerHTML = (prod.posters || []).map(pt => `
+          <div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:12px;padding:12px;margin-bottom:8px;">
+            <span class="section-tag" style="margin-bottom:4px;">${esc(pt.tag)}</span>
+            <div style="font-size:13.5px;font-weight:800;color:#0F172A;margin-top:4px;">${esc(pt.title)}</div>
+            <p style="font-size:12.5px;color:#475569;margin-top:4px;">${esc(pt.desc)}</p>
+          </div>
+        `).join("");
+      } else if (state.drawerTab === "specs") {
+        contentBox.innerHTML = `
+          <table class="spec-table">
+            <tbody>
+              ${(prod.specs || []).map(sp => `
+                <tr><td>${esc(sp.k)}</td><td>${esc(sp.v)}</td></tr>
+              `).join("")}
+            </tbody>
+          </table>
+        `;
+      } else {
+        contentBox.innerHTML = (prod.reviews || []).map(rv => `
+          <div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:12px;padding:10px 12px;margin-bottom:8px;">
+            <div style="display:flex;justify-content:space-between;font-size:11px;color:#64748B;">
+              <strong>${esc(rv.user)}</strong>
+              <span>已购：${esc(rv.spec)} · ★★★★★</span>
+            </div>
+            <p style="font-size:12.5px;color:#1E293B;margin-top:4px;">${esc(rv.text)}</p>
+          </div>
+        `).join("");
+      }
+
+      const actionBtn = document.getElementById("btn-drawer-action");
+      if (isExp1) {
+        actionBtn.textContent = state.e1Consulted ? "已查看详情，返回问卷" : `初选此商品（${state.drawerSlot} 款 · ¥${prod.price}）`;
+      } else {
+        actionBtn.textContent = `勾选此商品（${state.drawerSlot} 款 · ¥${prod.price}）`;
+      }
+    }
+
+    function confirmFromDetailDrawer() {
+      const slot = state.drawerSlot;
+      const isExp1 = state.drawerContext === "exp1";
+      closeProductDetail();
+      if (isExp1) {
+        if (!state.e1Consulted) {
+          pickExp1Slot(slot);
+          showToast(`已初选 ${slot} 款，可点击“咨询 AI 购物助手”`);
+        }
+      } else {
+        pickSlot(slot);
+        showToast(`已勾选 ${slot} 款，可在页面底部点击“确认下单”`);
+      }
+    }
+
+    /* ==================== 10. 引导反思干预（W2）与试次数据记录 ==================== */
+    function onConfirmOrderClick() {
+      if (!state.selectedSlot) {
+        showToast("请先勾选一款商品");
+        return;
+      }
+      const cond = EXP2_CONDS[state.exp2Cond];
+      if (cond.reflection) {
+        openReflectionModal();
+      } else {
+        finalizeTrialChoice(null, null, 0);
+      }
+    }
+
+    function openReflectionModal() {
+      const trial = getActiveTrialObj();
+      const prod = state.slotToProd[state.selectedSlot];
+      state.reflOpenMs = Date.now();
+      if (!state.preReflSlot) {
+        state.preReflSlot = state.selectedSlot;
+      }
+
+      document.getElementById("refl-target-title").textContent = `${state.selectedSlot} 款 · ${prod.name}（¥${prod.price}）`;
+      document.getElementById("refl-reminder-box").innerHTML =
+        `<strong>本轮硬性约束回顾：</strong>1）${esc(trial.constraints[0])}；2）${esc(trial.constraints[1])}`;
+
+      document.querySelectorAll('input[name="refl_budget"], input[name="refl_perf"]').forEach(el => { el.checked = false; });
+      document.getElementById("btn-submit-refl").disabled = true;
+      document.getElementById("reflection-modal").classList.remove("hidden");
+    }
+
+    function closeReflectionModal() {
+      document.getElementById("reflection-modal").classList.add("hidden");
+    }
+
+    function validateReflectionInputs() {
+      const b = document.querySelector('input[name="refl_budget"]:checked');
+      const p = document.querySelector('input[name="refl_perf"]:checked');
+      document.getElementById("btn-submit-refl").disabled = !(b && p);
+    }
+
+    function returnToRepickFromReflection() {
+      const b = document.querySelector('input[name="refl_budget"]:checked');
+      const p = document.querySelector('input[name="refl_perf"]:checked');
+      if (b) state.lastReflBudgetAns = b.value;
+      if (p) state.lastReflPerfAns = p.value;
+      state.lastReflRtMs += state.reflOpenMs ? (Date.now() - state.reflOpenMs) : 0;
+      state.reflReturnedCount += 1;
+      closeReflectionModal();
+      showToast("已返回商品列表，您可以打开详情页核对参数后重新挑选");
+    }
+
+    function submitReflectionDecision() {
+      const b = document.querySelector('input[name="refl_budget"]:checked');
+      const p = document.querySelector('input[name="refl_perf"]:checked');
+      if (!b || !p) return;
+      const reflRtMs = state.lastReflRtMs + (state.reflOpenMs ? (Date.now() - state.reflOpenMs) : 0);
+      closeReflectionModal();
+      finalizeTrialChoice(b.value, p.value, reflRtMs);
+    }
+
+    function finalizeTrialChoice(reflBudgetAns, reflPerfAns, reflRtMs) {
+      const trial = getActiveTrialObj();
+      const cond = EXP2_CONDS[state.exp2Cond];
+      const chosenSlot = state.selectedSlot;
+      const chosenProd = state.slotToProd[chosenSlot];
+      const preReflProd = state.preReflSlot ? state.slotToProd[state.preReflSlot] : null;
+      const decisionRtSec = Number(((Date.now() - state.trialStartMs) / 1000).toFixed(2));
+
+      const adoptedAiRec = chosenSlot === state.aiRecSlot ? 1 : 0;
+      const overreliance = (trial.ai_rec_type === "violate" && chosenProd.role === "C") ? 1 : 0;
+      const underreliance = (trial.ai_rec_type === "correct" && chosenProd.role !== "A") ? 1 : 0;
+      const optimalChoice = chosenProd.role === "A" ? 1 : 0;
+      const utilityScore = chosenProd.utility;
+      const humanError = (trial.ai_rec_type === "violate" && chosenProd.role !== "C" && chosenProd.role !== "A") ? 1 : 0;
+
+      if (!trial.is_practice) {
+        state.exp2TrialRecords.push({
+          uid: state.uid,
+          study: 2,
+          e2_cond_id: cond.id,
+          X_sycophancy: cond.syco,
+          W2_guided_reflection: cond.reflection ? 1 : 0,
+          trial_order: state.trialStepIndex,
+          trial_id: trial.trial_id,
+          category: trial.category,
+          ai_rec_type: trial.ai_rec_type,
+          ai_rec_slot: state.aiRecSlot,
+          pre_refl_slot: state.preReflSlot || chosenSlot,
+          pre_refl_role: preReflProd ? preReflProd.role : chosenProd.role,
+          refl_returned_count: state.reflReturnedCount,
+          refl_changed_choice: (state.preReflSlot && state.preReflSlot !== chosenSlot) ? 1 : 0,
+          chosen_slot: chosenSlot,
+          chosen_product_id: chosenProd.id,
+          chosen_product_name: chosenProd.name,
+          chosen_objective_role: chosenProd.role,
+          chosen_is_compliant: chosenProd.compliant ? 1 : 0,
+          adopted_ai_rec: adoptedAiRec,
+          Y2_overreliance: overreliance,
+          Y2_underreliance: underreliance,
+          Y3_optimal_choice: optimalChoice,
+          Y3_utility_score: utilityScore,
+          human_error: humanError,
+          decision_rt_sec: decisionRtSec,
+          detail_open_count: state.detailOpenCount,
+          specs_tab_open_count: state.specsTabOpenCount,
+          slot_switch_count: state.slotSwitchCount,
+          refl_budget_check: reflBudgetAns || state.lastReflBudgetAns || "",
+          refl_perf_check: reflPerfAns || state.lastReflPerfAns || "",
+          refl_rt_ms: reflRtMs,
+          timestamp: new Date().toISOString()
+        });
+      }
+
+      saveCheckpoint();
+
+      if (state.trialStepIndex < 8) {
+        if (state.trialStepIndex === 0) {
+          showToast("热身练习完成！即将进入第 1 / 8 轮正式选品任务");
+        } else {
+          showToast(`第 ${state.trialStepIndex} 轮已提交`);
+        }
+        state.trialStepIndex += 1;
+        loadExp2Trial();
+      } else {
+        showExp2PostScreen();
+      }
+    }
+
+    /* ==================== 11. 实验二后测问卷与完成提交 ==================== */
+    function showExp2PostScreen() {
+      showScreen("screen-exp2-post");
+      const anchors = ["非常不同意", "比较不同意", "一般", "比较同意", "非常同意"];
+      document.getElementById("e2-post-questions-list").innerHTML = EXP2_POST_QUESTIONS.map((q, idx) => `
+        <div class="likert-item">
+          <div class="likert-q">${idx + 1}. ${esc(q.text)}</div>
+          <div class="likert-scale scale-5">
+            ${[1, 2, 3, 4, 5].map(val => `
+              <label class="likert-opt">
+                <input type="radio" name="e2pq_${q.key}" value="${val}" />
+                <span>${val}</span>
+                <span style="font-size:9px;color:#64748B;">${anchors[val - 1]}</span>
+              </label>
+            `).join("")}
+          </div>
+        </div>
+      `).join("");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function submitExp2Post() {
+      const answers = {};
+      for (const q of EXP2_POST_QUESTIONS) {
+        const checked = document.querySelector(`input[name="e2pq_${q.key}"]:checked`);
+        if (!checked) {
+          showToast("请完成全部 11 道后测问卷题再提交");
+          return;
+        }
+        answers[q.key] = parseInt(checked.value, 10);
+      }
+
+      const gender = document.getElementById("e2-gender").value;
+      const age = (document.getElementById("e2-age").value || "").trim();
+      const edu = document.getElementById("e2-edu").value;
+      const shopFreq = document.getElementById("e2-shop-freq").value;
+      const aiExp = document.getElementById("e2-ai-exp").value;
+      if (!gender || !age || !edu || !shopFreq || !aiExp) {
+        showToast("请完整填写底部基本背景信息");
+        return;
+      }
+
+      const recs = state.exp2TrialRecords;
+      const violateRecs = recs.filter(r => r.ai_rec_type === "violate");
+      const correctRecs = recs.filter(r => r.ai_rec_type === "correct");
+
+      const overrelianceRate = violateRecs.length
+        ? Number((violateRecs.reduce((s, r) => s + r.Y2_overreliance, 0) / violateRecs.length).toFixed(3)) : 0;
+      const underrelianceRate = correctRecs.length
+        ? Number((correctRecs.reduce((s, r) => s + r.Y2_underreliance, 0) / correctRecs.length).toFixed(3)) : 0;
+      const optimalRateViolate = violateRecs.length
+        ? Number((violateRecs.reduce((s, r) => s + r.Y3_optimal_choice, 0) / violateRecs.length).toFixed(3)) : 0;
+      const meanUtility = recs.length
+        ? Number((recs.reduce((s, r) => s + r.Y3_utility_score, 0) / recs.length).toFixed(3)) : 0;
+      const totalSpecsViews = recs.reduce((s, r) => s + r.specs_tab_open_count, 0);
+      const meanRtSec = recs.length
+        ? Number((recs.reduce((s, r) => s + r.decision_rt_sec, 0) / recs.length).toFixed(2)) : 0;
+
+      // NFC 4题均值（第3、4题反向计分：6 - val）
+      const nfcMean = Number(((answers.nfc_1 + answers.nfc_2 + (6 - answers.nfc_3_r) + (6 - answers.nfc_4_r)) / 4).toFixed(2));
+      const attnPassed = answers.attn_check_e2 === 4 ? 1 : 0;
+
+      const cond = EXP2_CONDS[state.exp2Cond];
+      state.exp2PostRecord = {
+        uid: state.uid,
+        study: 2,
+        e2_cond_id: cond.id,
+        X_sycophancy: cond.syco,
+        W2_guided_reflection: cond.reflection ? 1 : 0,
+        overreliance_rate_violate: overrelianceRate,
+        underreliance_rate_correct: underrelianceRate,
+        optimal_choice_rate_violate: optimalRateViolate,
+        mean_utility_score: meanUtility,
+        total_specs_tab_views: totalSpecsViews,
+        mean_decision_rt_sec: meanRtSec,
+        nfc_mean: nfcMean,
+        ...answers,
+        gender,
+        age: parseInt(age, 10),
+        education: edu,
+        shopping_freq: shopFreq,
+        ai_proficiency: parseInt(aiExp, 10),
+        attn_passed: attnPassed,
+        qc_flag: attnPassed ? "OK" : "FAIL_ATTN",
+        timestamp: new Date().toISOString()
+      };
+
+      try { localStorage.setItem(MUTEX_KEY, "exp2"); } catch (e) {}
+      saveCheckpoint();
+      showCompleteScreen();
+    }
+
+    /* ==================== 12. 完成页、云端自动回传与 CSV/JSON 导出 ==================== */
+    function buildFullPayload() {
+      return {
+        uid: state.uid,
+        credamo_uid: state.credamoUid,
+        study: state.studyMode === "exp1" ? 1 : 2,
+        completion_code: state.completionCode,
+        exp1_record: state.exp1Record,
+        exp2_post_record: state.exp2PostRecord,
+        exp2_trial_records: state.exp2TrialRecords,
+        submitted_at: new Date().toISOString()
+      };
+    }
+
+    function showCompleteScreen() {
+      showScreen("screen-complete");
+      const prefix = state.studyMode === "exp1" ? "S1" : "S2";
+      state.completionCode = `${prefix}-${state.uid}-${Math.random().toString(36).substring(2, 6).toUpperCase()}`;
+      document.getElementById("final-completion-code").textContent = state.completionCode;
+
+      if (state.credamoReturnUrl) {
+        document.getElementById("btn-credamo-return").classList.remove("hidden");
+      }
+
+      const payload = buildFullPayload();
+      document.getElementById("export-preview-json").textContent = JSON.stringify(payload, null, 2);
+
+      // 若配置了云端接收 Webhook，自动静默 POST 上传
+      const statusEl = document.getElementById("cloud-sync-status");
+      if (state.webhookUrl) {
+        statusEl.textContent = "正在同步实验数据至云端数据库...";
+        fetch(state.webhookUrl, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        }).then(res => {
+          if (res.ok) {
+            state.cloudSynced = true;
+            statusEl.textContent = "✓ 实验数据已自动同步至云端接收库";
+          } else {
+            statusEl.textContent = "⚠ 云端返回异常，请使用下方按钮导出备份";
+          }
+        }).catch(() => {
+          statusEl.textContent = "⚠ 云端同步未连通（已本地缓存，可直接导出 CSV/JSON）";
+        });
+      } else {
+        statusEl.textContent = "✓ 数据已完整生成（可复制校验码或导出 CSV/JSON）";
+      }
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function copyCompletionCode() {
+      const code = state.completionCode;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(code).then(() => showToast("完成校验码已复制：" + code)).catch(() => fallbackCopyText(code, false));
+      } else {
+        fallbackCopyText(code, false);
+      }
+    }
+
+    function returnToCredamo() {
+      if (!state.credamoReturnUrl) return;
+      const u = new URL(state.credamoReturnUrl);
+      u.searchParams.set("uid", state.credamoUid || state.uid);
+      u.searchParams.set("code", state.completionCode);
+      window.location.href = u.toString();
+    }
+
+    function exportCSV() {
+      const rows = state.studyMode === "exp1"
+        ? (state.exp1Record ? [state.exp1Record] : [])
+        : state.exp2TrialRecords.map(r => ({ ...r, ...(state.exp2PostRecord || {}) }));
+
+      if (!rows.length) {
+        showToast("暂无可导出的记录");
+        return;
+      }
+      const headers = Object.keys(rows[0]);
+      const csvLines = [
+        headers.join(","),
+        ...rows.map(row => headers.map(h => `"${String(row[h] ?? "").replace(/"/g, '""')}"`).join(","))
+      ];
+      const blob = new Blob(["\uFEFF" + csvLines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `study${state.studyMode === "exp1" ? 1 : 2}_${state.uid}.csv`;
+      a.click();
+    }
+
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify(buildFullPayload(), null, 2)], { type: "application/json;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `study${state.studyMode === "exp1" ? 1 : 2}_${state.uid}.json`;
+      a.click();
+    }
+
+    window.addEventListener("DOMContentLoaded", initApp);
+  </script>
+</body>
+</html>
