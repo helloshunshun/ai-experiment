@@ -15,7 +15,7 @@
 
 等待约 1 分钟刷新页面，顶部会生成你的永久公网 HTTPS 网址，格式如下：
 
-https://你的用户名.github.io/ai-experiment/
+https://helloshunshun.github.io/ai-experiment/
 
 
 第二步：用不同的“网址后缀”区分角色与实验
@@ -24,7 +24,7 @@ https://你的用户名.github.io/ai-experiment/
 
 1. 发给【实验一】被试的正式投放链接（隐藏控制台 + 自动随机分 4 组）
 
-https://你的用户名.github.io/ai-experiment/?study=1
+https://helloshunshun.github.io/ai-experiment/?study=1
 
 
 界面效果：被试打开后完全看不到顶部黑色控制台，也无法手动切换实验或组别。
