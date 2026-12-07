@@ -1,74 +1,45 @@
-# ai-experiment
-小淘智选 · AI 购物助手导购与决策研究平台（部署与投放操作指南）
+# AI 谄媚对消费者信任与依赖校准的影响研究 · 实验平台
 
-本项目为《AI 谄媚对消费者信任与依赖校准的影响及引导反思研究》的共享交互式电商导购行为实验平台，采用单文件纯静态架构（index.html），同时支持实验一（2×2 信任形成机制）与实验二（2×2 行为决策与依赖校准）的独立样本自动随机分配、全流程过程埋点及 Credamo（见数）外链投放与数据自动回传。
+本项目为硕士论文《AI 谄媚对消费者信任与依赖校准的影响及引导反思研究》的在线交互实验平台（“小淘商城 / 小淘问问”仿真购物环境），已接入 Supabase 云端数据库自动收数。
 
-第一步：部署到 GitHub Pages（只需上传 1 个文件）
+## 1. 在线访问入口（GitHub Pages）
 
-登录 GitHub，新建一个公开仓库（Public Repository），例如命名为 ai-experiment。
+> 上线前请确保 `ai.html` 已更新为最新版，且仓库 **Settings → Pages** 已启用 `main / (root)`。
 
-将实验平台 HTML 代码保存为 index.html（注意文件名必须为 index.html，编码选择 UTF-8），上传至该仓库根目录并提交（Commit）。
+### 研究者测试入口（显示顶部调试与组别切换栏）
+- **实验一测试**：https://helloshunshun.github.io/ai-experiment/ai.html?study=1&debug=1
+- **实验二测试**：https://helloshunshun.github.io/ai-experiment/ai.html?study=2&debug=1
 
-进入仓库顶部的 Settings → 左侧菜单 Pages：
+### 见数（Credamo）正式投放入口（隐藏调试栏）
+- **实验一正式链接**：`https://helloshunshun.github.io/ai-experiment/ai.html?study=1&debug=0&uid=${uid}`
+- **实验二正式链接**：`https://helloshunshun.github.io/ai-experiment/ai.html?study=2&debug=0&uid=${uid}`
 
-在 Build and deployment → Branch 下拉框中选择 main（文件夹保持 / (root)），点击 Save。
+---
 
-等待约 1 分钟刷新页面，顶部会生成你的永久公网 HTTPS 网址，格式如下：
+## 2. 实验结构与 URL 参数说明
 
-https://helloshunshun.github.io/ai-experiment/
+| 参数 | 可选值 | 说明 |
+| :--- | :--- | :--- |
+| `study` | `1` / `2` | `1` = 实验一（2×2 信任形成）；`2` = 实验二（1 练习 + 9 正式选品） |
+| `debug` | `1` / `0` | `1` = 显示顶部研究者控制台与本地导出；`0` = 正式被试模式（默认隐藏） |
+| `e1` | `1`–`4` | 可选，强制指定实验一组别（不传则自动随机分配） |
+| `e2` | `1`–`4` | 可选，强制指定实验二组别（不传则自动随机分配） |
+| `stim` | `A` / `B` | 可选，强制指定实验二品类平衡刺激集（不传则自动随机分配） |
+| `uid` | 字符串 | 接收见数传入的被试 ID，用于跨表对齐合并 |
 
+---
 
-第二步：用不同的“网址后缀”区分角色与实验
+## 3. 云端数据接收（Supabase）
 
-无需维护多份网页代码，基于同一个公网网址，通过附加不同的 URL 参数即可自动切换被试纯净界面与研究者调试后台：
+- **数据库表**：`public.study_records`（字段：`id`、`created_at`、`uid`、`study`、`completion_code`、`row_json`）
+- **写入测试**：打开带 `?debug=1` 的链接 → 点击顶部 **“切换组别” → “发送云端测试记录”** → 前往 Supabase **Table Editor → `study_records`** 查看是否新增记录。
+- **数据导出**：在 Supabase Table Editor 中直接导出 CSV，后续按 `uid` 与 `completion_code` 与见数问卷数据合并。
 
-1. 发给【实验一】被试的正式投放链接（隐藏控制台 + 自动随机分 4 组）
+---
 
-https://helloshunshun.github.io/ai-experiment/?study=1
+## 4. 见数（Credamo）投放核查清单
 
-
-界面效果：被试打开后完全看不到顶部黑色控制台，也无法手动切换实验或组别。
-
-随机分配：系统自动将其随机分配进实验一的 4 个组别之一（谄媚 vs. 不谄媚 × 指向用户本人 vs. 指向所选商品）。
-
-2. 发给【实验二】被试的正式投放链接（隐藏控制台 + 自动随机分 4 组）
-
-https://helloshunshun.github.io/ai-experiment/?study=2
-
-
-界面效果：被试打开后同样隐藏控制台与导出面板，直接进入 1 轮热身练习 + 8 轮正式选品任务。
-
-随机分配与跨实验互斥：系统自动将其随机分配进实验二的 4 个组别之一（谄媚 vs. 不谄媚 × 有引导反思 vs. 无引导反思），并自动在浏览器本地记录已参与的实验阶段，防止同一被试做完实验一后又跨实验进入实验二。
-
-3. 研究者自己测试、切组、看后台的【调试链接】
-
-https://helloshunshun.github.io/ai-experiment/?debug=1
-
-
-只要在网址后面加上 ?debug=1（或 ?admin=1），页面最顶部即会显示黑色研究者控制台，可随时点击“切换组别”体验任意实验条件、重置状态；完成全部作答后，结束页底部也会解锁“导出 CSV 数据表 / 导出全量 JSON”按钮及实时数据结构预览。
-
-第三步：在见数（Credamo）投放时的设置说明
-
-分批次独立招募：
-
-招募实验一批次时，在 Credamo 外部链接中填写：
-
-https://helloshunshun.github.io/ai-experiment/?study=1
-
-
-招募实验二批次时，在 Credamo 外部链接中填写：
-
-https://helloshunshun.github.io/ai-experiment/?study=2
-
-
-被试 ID 自动追踪与校验码核验：
-
-在 Credamo 开启“向外部链接传递被试 ID（uid）”功能，平台会自动提取并绑定该 uid。
-
-被试完成全部任务后，结束页会生成专属完成校验码（实验一以 S1- 开头，实验二以 S2- 开头），支持被试一键复制校验码回填至 Credamo 核验发酬；若在链接中配置了 &return_url=...，页面亦会显示绿色跳转按钮自动携带校验码返回见数。
-
-云端数据自动汇总（Webhook 接收接口）：
-
-正式大规模招募前，建议配置飞书多维表格、集简云或 Supabase 的 Webhook 接收接口。
-
-只需在 index.html 顶部 CLOUD_CONFIG.WEBHOOK_URL 中填入接口地址，或在投放链接末尾拼接 &webhook=你的接口地址（例如 https://你的用户名.github.io/ai-experiment/?study=2&webhook=https://...），每当有被试提交完成，系统便会自动将完整试次轨迹与问卷数据以 POST JSON 形式实时推送至云端表格。
+1. **项目互斥**：在见数后台开启实验一与实验二的跨项目互斥，避免同一被试重复参与。
+2. **实验一前置题**：在实验一见数前置问卷中单独增加 **“AI 使用频率”** 控制变量题项。
+3. **校验码回填**：在外部链接跳转题后设置填空题，要求被试回填网页生成的 `S1-...` / `S2-...` 校验码。
+4. **分阶段收数**：先跑 40–50 人小样本预测试核查基准率与操纵检验，确定最终样本量后再全量投放；实验二按绝对达标积分规则发放绩效奖励。
