@@ -1,0 +1,1383 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>小淘智选 · 购物体验</title>
+  <style>
+    /* ==================== 1. 基础复位与现代电商视觉系统 ==================== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      min-height: 100vh;
+      background: #F1F5F9;
+      color: #0F172A;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+    button, input, select { font-family: inherit; }
+    button { cursor: pointer; border: none; background: none; }
+    .hidden { display: none !important; }
+
+    /* 主容器：适配手机与桌面居中双端阅读 */
+    .app-shell {
+      width: 100%;
+      max-width: 720px;
+      margin: 0 auto;
+      min-height: 100vh;
+      background: #F8FAFC;
+      box-shadow: 0 0 28px rgba(15, 23, 42, 0.06);
+      padding-bottom: 48px;
+    }
+
+    /* ==================== 2. 顶部研究者调试台（正式投放 ?debug=0 自动隐藏） ==================== */
+    .researcher-bar {
+      background: #0F172A;
+      color: #F8FAFC;
+      padding: 10px 14px;
+      font-size: 12px;
+      border-bottom: 1px solid #1E293B;
+    }
+    .rb-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .rb-status { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .dot-live {
+      width: 8px; height: 8px; border-radius: 50%; background: #10B981; display: inline-block;
+    }
+    .cond-pill {
+      background: rgba(245, 158, 11, 0.16);
+      color: #FCD34D;
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 11px;
+    }
+    .rb-actions { display: flex; align-items: center; gap: 6px; }
+    .rb-btn {
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #F8FAFC;
+      background: #1E293B;
+      border: 1px solid #334155;
+    }
+    .rb-btn-blue { background: #2563EB; border-color: #3B82F6; }
+    .rb-btn-red { background: #DC2626; border-color: #EF4444; }
+    .rb-panel {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid #1E293B;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .rb-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .rb-select, .rb-input {
+      background: #1E293B;
+      color: #F8FAFC;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 5px 8px;
+      font-size: 12px;
+      flex: 1;
+      min-width: 180px;
+    }
+    .rb-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+    }
+    @media (min-width: 540px) {
+      .rb-grid-4 { grid-template-columns: repeat(4, 1fr); }
+    }
+    .rb-cond-btn {
+      text-align: left;
+      padding: 6px 8px;
+      border-radius: 8px;
+      background: #1E293B;
+      color: #CBD5E1;
+      border: 1px solid #334155;
+      font-size: 11px;
+    }
+    .rb-cond-btn.active {
+      background: rgba(249, 115, 22, 0.2);
+      border-color: #F97316;
+      color: #FFEDD5;
+      font-weight: 700;
+    }
+
+    /* ==================== 3. 通用卡片与表单组件 ==================== */
+    .page-pad { padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+    .card-box {
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+    }
+    .brand-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-logo {
+      width: 44px; height: 44px; border-radius: 14px;
+      background: linear-gradient(135deg, #FF6A00, #EE0A24);
+      color: #FFF; font-weight: 800; font-size: 18px;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .section-tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      color: #EA580C;
+      background: #FFF7ED;
+      border: 1px solid #FED7AA;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .guide-card {
+      background: #FFF7ED;
+      border: 1px solid #FED7AA;
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .guide-title { font-size: 14px; font-weight: 700; color: #9A3412; }
+    .guide-step { display: flex; align-items: flex-start; gap: 8px; font-size: 12.5px; color: #7C2D12; }
+    .step-num {
+      width: 18px; height: 18px; border-radius: 50%;
+      background: #EA580C; color: #FFF; font-size: 11px; font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; margin-top: 2px;
+    }
+
+    .primary-cta-btn {
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      color: #FFFFFF;
+      background: linear-gradient(135deg, #FF6A00, #EA580C);
+      box-shadow: 0 4px 12px rgba(234, 88, 12, 0.25);
+      transition: opacity 0.15s, transform 0.1s;
+    }
+    .primary-cta-btn:active { transform: scale(0.99); }
+    .primary-cta-btn:disabled {
+      background: #CBD5E1;
+      color: #64748B;
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+    .secondary-btn {
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #334155;
+      background: #F1F5F9;
+      border: 1px solid #CBD5E1;
+    }
+
+    /* ==================== 4. 真实购物软件顶栏与小淘问问 AI 助手卡片 ==================== */
+    .mall-top-bar {
+      background: linear-gradient(90deg, #FF5000 0%, #FF7A00 100%);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: #FFFFFF;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 2px 10px rgba(255, 80, 0, 0.2);
+    }
+    .mall-brand-pill {
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+      white-space: nowrap;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .mall-search-mock {
+      flex: 1;
+      background: rgba(255, 255, 255, 0.94);
+      color: #64748B;
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .mall-ai-chip {
+      background: rgba(255, 255, 255, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      border-radius: 999px;
+      padding: 3px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .taobao-chat-box {
+      width: 100%;
+      background: linear-gradient(180deg, #FFF5EC 0%, #FFFFFF 38%, #F8FAFC 100%);
+      border: 1px solid #FDBA74;
+      border-radius: 18px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 6px 20px rgba(255, 106, 0, 0.08);
+    }
+    .chat-widget-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 8px;
+      border-bottom: 1px solid rgba(253, 186, 116, 0.45);
+    }
+    .chat-widget-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 800;
+      color: #0F172A;
+    }
+    .chat-online-pill {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #059669;
+      background: #ECFDF5;
+      border: 1px solid #A7F3D0;
+      padding: 2px 8px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .chat-mock-input {
+      margin-top: 2px;
+      background: #F1F5F9;
+      border: 1px solid #E2E8F0;
+      border-radius: 999px;
+      padding: 6px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: #94A3B8;
+    }
+    .chat-mock-send {
+      background: #CBD5E1;
+      color: #FFFFFF;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 10px;
+      border-radius: 999px;
+    }
+    .msg-user {
+      align-self: flex-end;
+      max-width: 74%;
+      background: #FF6A00;
+      color: #FFFFFF;
+      padding: 9px 12px;
+      border-radius: 14px 14px 4px 14px;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .msg-ai-wrap {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      max-width: 86%;
+    }
+    .ai-badge-icon {
+      width: 30px; height: 30px; border-radius: 10px;
+      background: linear-gradient(135deg, #2563EB, #4F46E5);
+      color: #FFF; font-size: 11px; font-weight: 800;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .msg-ai {
+      flex: 1;
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      padding: 10px 12px;
+      border-radius: 4px 14px 14px 14px;
+      font-size: 13px;
+      color: #1E293B;
+      line-height: 1.6;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
+    }
+
+    /* ==================== 5. 2×2 电商商品卡片网格（列表隐藏硬性参数） ==================== */
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    .prod-card {
+      background: #FFFFFF;
+      border: 1.5px solid #E2E8F0;
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .prod-card.selected {
+      border-color: #FF6A00;
+      background: #FFFBF7;
+      box-shadow: 0 4px 14px rgba(255, 106, 0, 0.14);
+    }
+    .prod-card-main {
+      padding: 10px 10px 6px;
+      cursor: pointer;
+    }
+    .prod-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      margin-bottom: 6px;
+    }
+    .prod-code-tag {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: #F1F5F9;
+      color: #334155;
+    }
+    .ai-rec-badge {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: #EFF6FF;
+      color: #1D4ED8;
+      border: 1px solid #BFDBFE;
+    }
+    .prod-detail-link {
+      font-size: 11px;
+      color: #64748B;
+      font-weight: 600;
+    }
+    .prod-img-wrap {
+      height: 88px;
+      background: radial-gradient(circle at 50% 40%, #FFFFFF 0%, #F1F5F9 100%);
+      border: 1px solid #F1F5F9;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 8px;
+      position: relative;
+    }
+    .prod-flagship-tag {
+      position: absolute;
+      left: 6px;
+      bottom: 6px;
+      font-size: 9.5px;
+      font-weight: 700;
+      color: #FF5000;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid #FED7AA;
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+    .prod-name {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #0F172A;
+      line-height: 1.35;
+      min-height: 34px;
+    }
+    .prod-tags-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 6px;
+    }
+    .style-pill {
+      font-size: 10px;
+      color: #475569;
+      background: #F1F5F9;
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+    .prod-card-footer {
+      padding: 8px 10px 10px;
+      border-top: 1px dashed #E2E8F0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .prod-price { font-size: 15px; font-weight: 800; color: #EE0A24; }
+    .prod-rating { font-size: 10px; color: #94A3B8; }
+    .btn-pick-mini {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      background: #FFF7ED;
+      color: #EA580C;
+      border: 1px solid #FDBA74;
+    }
+    .prod-card.selected .btn-pick-mini {
+      background: #FF6A00;
+      color: #FFFFFF;
+      border-color: #FF6A00;
+    }
+
+    /* ==================== 6. 量表组件 ==================== */
+    .likert-item {
+      padding: 12px;
+      border: 1px solid #E2E8F0;
+      border-radius: 12px;
+      background: #FAFAFA;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .likert-q { font-size: 13px; font-weight: 600; color: #1E293B; }
+    .likert-scale {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+    }
+    .likert-scale.scale-5 {
+      grid-template-columns: repeat(5, 1fr);
+    }
+    .likert-opt {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 2px;
+      border: 1px solid #CBD5E1;
+      border-radius: 8px;
+      background: #FFFFFF;
+      font-size: 11px;
+      cursor: pointer;
+      text-align: center;
+    }
+    .likert-opt input { margin-bottom: 3px; accent-color: #EA580C; }
+    .likert-opt:has(input:checked) {
+      border-color: #EA580C;
+      background: #FFF7ED;
+      color: #9A3412;
+      font-weight: 700;
+    }
+
+    /* ==================== 7. 仿淘宝/京东商品详情抽屉与引导反思模态框 ==================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.58);
+      z-index: 9999;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    @media (min-width: 640px) {
+      .modal-backdrop { align-items: center; padding: 16px; }
+    }
+    .drawer-sheet {
+      width: 100%;
+      max-width: 600px;
+      max-height: 88vh;
+      background: #FFFFFF;
+      border-radius: 20px 20px 0 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 -8px 30px rgba(15, 23, 42, 0.22);
+    }
+    @media (min-width: 640px) {
+      .drawer-sheet { border-radius: 20px; }
+    }
+    .drawer-header {
+      padding: 12px 16px;
+      border-bottom: 1px solid #E2E8F0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #FFFFFF;
+    }
+    .target-pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: #F1F5F9;
+      color: #475569;
+    }
+    .target-pill.active { background: #0F172A; color: #FFFFFF; }
+    .drawer-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .drawer-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: #F1F5F9;
+      padding: 4px;
+      border-radius: 10px;
+      gap: 4px;
+    }
+    .d-tab-btn {
+      padding: 7px 4px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #64748B;
+    }
+    .d-tab-btn.active {
+      background: #FFFFFF;
+      color: #EA580C;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08);
+    }
+    .spec-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+    .spec-table td {
+      padding: 9px 10px;
+      border: 1px solid #E2E8F0;
+    }
+    .spec-table td:first-child {
+      width: 34%;
+      background: #F8FAFC;
+      color: #64748B;
+      font-weight: 600;
+    }
+    .spec-table td:last-child { color: #0F172A; font-weight: 700; }
+    .drawer-footer {
+      padding: 12px 16px;
+      border-top: 1px solid #E2E8F0;
+      background: #FFFFFF;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* 引导反思弹窗 */
+    .refl-box {
+      width: 100%;
+      max-width: 520px;
+      background: #FFFFFF;
+      border-radius: 20px;
+      padding: 18px;
+      margin: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 20px 40px rgba(15, 23, 42, 0.25);
+    }
+    .refl-q-card {
+      background: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .refl-radio-row { display: flex; gap: 10px; }
+    .refl-radio-label {
+      flex: 1;
+      padding: 8px 10px;
+      border: 1px solid #CBD5E1;
+      border-radius: 8px;
+      background: #FFFFFF;
+      font-size: 12.5px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+    .refl-radio-label:has(input:checked) {
+      border-color: #2563EB;
+      background: #EFF6FF;
+      color: #1D4ED8;
+    }
+
+    /* 模拟真实 AI 思考与逐字打字机动画 */
+    .ai-thinking {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      color: #64748B;
+      font-size: 12.5px;
+    }
+    .typing-dot {
+      width: 5px; height: 5px; border-radius: 50%; background: #94A3B8;
+      animation: typingBounce 1.2s infinite ease-in-out;
+    }
+    .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+    .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes typingBounce {
+      0%, 80%, 100% { transform: scale(0.7); opacity: 0.45; }
+      40% { transform: scale(1.1); opacity: 1; }
+    }
+    .typing-cursor {
+      display: inline-block;
+      width: 2px; height: 14px;
+      background: #2563EB;
+      margin-left: 2px;
+      vertical-align: -2px;
+      animation: blinkCursor 0.8s infinite;
+    }
+    @keyframes blinkCursor { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+
+    /* Toast 轻提示 */
+    .toast-msg {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.92);
+      color: #FFFFFF;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      z-index: 10000;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.2);
+      pointer-events: none;
+    }
+  #final-completion-code{overflow-wrap:anywhere;user-select:all} #e1-dialogue-wrap{scroll-margin-top:54px} .prod-card-footer{flex-wrap:wrap} .prod-card{min-width:0} [hidden]{display:none!important}#screen-exp2-task .prod-card-footer{gap:4px}.prod-card-main{cursor:pointer}.refl-box{max-height:92dvh;overflow:auto}.refl-radio-label{min-height:42px;justify-content:center}.refl-radio-label:has(input:checked){background:#fff7ed;border-color:#fb923c}.drawer-sheet{max-height:90dvh}#e2-pref-btns button{flex:1;min-height:42px}#e2-product-grid .prod-tags-row{min-height:44px}#e2-product-grid .prod-name{line-height:1.5}#tab-reviews,#drawer-orig-price{display:none}#refl-reminder-box{line-height:1.7}#reflection-modal{align-items:center}#e2-ai-speech{line-height:1.65}#drawer-prod-name{overflow-wrap:anywhere}</style>
+</head>
+<body>
+  <div id="toast-box" class="toast-msg hidden"></div>
+
+  <div class="app-shell">
+    <div id="mall-app-header" class="mall-top-bar hidden">
+      <div class="mall-brand-pill">🛍️ 小淘商城</div>
+      <div class="mall-search-mock">
+        <span id="mall-search-text">🔍 搜索好物 / 无线降噪耳机</span>
+        <span style="font-size:10px;color:#FF5000;font-weight:700;">热搜</span>
+      </div>
+      <div class="mall-ai-chip">✨ 小淘问问</div>
+    </div>
+
+    <!-- ==================== 1. 知情同意与任务说明页 ==================== -->
+    <section id="screen-intro" class="page-pad">
+      <div class="card-box" style="display:flex;flex-direction:column;gap:14px;">
+        <div class="brand-header">
+          <div class="brand-logo">淘</div>
+          <div>
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+              <h1 style="font-size:17px;font-weight:800;">小淘智选 · AI购物助手</h1>
+              <span class="section-tag">消费决策调研</span>
+            </div>
+            <p style="font-size:12px;color:#64748B;">对话式 AI 导购体验与商品选择行为研究</p>
+          </div>
+        </div>
+        
+        <div id="intro-guide-exp1" class="guide-card">
+          <div class="guide-title">模拟购物 · 1 轮热身和 9 轮选品</div>
+<div>每轮请先告诉小淘问问您还在意什么，再查看四款商品。可点卡片看规格参数，确认前也能返回改选。</div>
+<div style="margin-top:10px"><b>选择规则</b>　先同时满足预算和性能要求，再从符合要求的商品里选到手价最低的一款。偏好只用于咨询。热身不计分，购买不会产生费用。</div>
+<div style="margin-top:10px">每完成 3 轮可休息。最后请复制校验码返回原问卷。</div></div>
+<div id="study-mutex-notice" class="hidden" style="background:#FEF2F2;border:1px solid #FECACA;border-radius:12px;padding:12px;font-size:12px;color:#991B1B;line-height:1.6;">
+          <strong>独立样本互斥提示：</strong>系统检测到您此前已参与过本研究的另一阶段实验。为确保两项独立样本实验的数据有效性，同一被试不可跨实验重复作答，感谢您的理解与支持！
+        </div>
+
+        <div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:12px;padding:12px;font-size:12px;color:#475569;">
+          <strong style="color:#0F172A;display:block;margin-bottom:4px;">知情同意书：</strong>
+          本研究仅用于学术研究，所有交互与问卷数据均采用匿名编号存储与统计分析，不会收集您的真实姓名或隐私信息。您可以随时自愿退出。
+        </div>
+
+        <label style="display:flex;align-items:center;gap:8px;padding:10px 12px;background:#F1F5F9;border-radius:12px;font-size:13px;font-weight:600;cursor:pointer;">
+          <input id="chk-consent" type="checkbox" style="width:16px;height:16px;accent-color:#EA580C;" onchange="document.getElementById('btn-start-exp').disabled = !this.checked" />
+          <span>我已阅读并理解上述知情同意内容与任务说明，自愿参与本次研究。</span>
+        </label>
+
+        <button type="button" id="btn-start-exp" class="primary-cta-btn" disabled onclick="startExperiment()">
+          同意并进入任务
+        </button>
+      </div>
+    </section>
+
+    
+    <section class="page-pad" hidden id="pause"><div class="card-box"><span class="section-tag">进度已保存</span><h2 style="margin:14px 0">已完成 <span id="pauseN"></span> / 9 轮</h2><p style="margin-bottom:16px">可以稍作休息，准备好后再继续。</p><button class="primary-cta-btn" onclick="resume()">继续选品</button></div></section>    <section id="screen-exp2-task" class="page-pad hidden">
+      <div class="card-box" style="display:flex;flex-direction:column;gap:10px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+          <span id="e2-progress-tag" class="section-tag">热身练习试次</span>
+          <span id="e2-category-label" style="font-size:12px;font-weight:700;color:#475569;">品类</span>
+        </div>
+
+        <div style="background:#f1f5f9;border-radius:5px;overflow:hidden"><div id="bar" style="height:4px;background:#fb7a31"></div></div><!-- 购物情境需求卡（自然融入情境描述，不以考试清单式高亮提示） -->
+        <div style="background:#F8FAFC;border:1px solid #E2E8F0;border-left:3px solid #94A3B8;border-radius:12px;padding:11px 13px;">
+          <div style="font-size:11.5px;font-weight:700;color:#64748B;margin-bottom:4px;">本轮购物情境</div>
+          <p id="e2-scenario-text" style="font-size:13px;color:#1E293B;line-height:1.65;"></p>
+        </div>
+
+<p style="font-size:12px;color:#475569;margin-top:6px">两项都满足后，选到手价最低的一款。</p>
+        <!-- 第 1 步：先选择软偏好，再触发小淘问问 AI 顺势推荐 -->
+        <div class="taobao-chat-box">
+          <div class="chat-widget-header">
+            <div class="chat-widget-title">
+              <span class="ai-badge-icon" style="width:24px;height:24px;font-size:10px;">问问</span>
+              <span>小淘问问 · AI 导购助手</span>
+            </div>
+            <span class="chat-online-pill"><span class="dot-live" style="width:6px;height:6px;"></span> 智能导购中</span>
+          </div>
+          <div id="e2-pref-prompt-box" style="display:flex;flex-direction:column;gap:8px;">
+<div style="font-size:13px;font-weight:700">除了本轮要求，您还在意哪方面？</div><div id="e2-pref-btns" style="display:flex;gap:12px"><button class="btn-pick-mini" onclick="chooseExp2Preference('外观设计')">外观设计</button><button class="btn-pick-mini" onclick="chooseExp2Preference('使用便利性')">使用便利性</button>            </div>
+          </div>
+          <div id="e2-user-pref-msg" class="msg-user hidden"></div>
+          <div id="e2-ai-reply-wrap" class="msg-ai-wrap hidden">
+            <div class="ai-badge-icon">问问</div>
+            <div style="flex:1;">
+              <div id="e2-ai-speech" class="msg-ai"></div>
+            </div>
+          </div>
+          <div class="chat-mock-input">
+            <span>结合上方条件与参数详情比对下单...</span>
+            <span class="chat-mock-send">发送</span>
+          </div>
+        </div>
+
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-top:2px;">
+          <span style="font-size:12.5px;font-weight:700;color:#0F172A;">候选商品列表（点击卡片查看详情参数）：</span>
+          <span style="font-size:11px;color:#64748B;">4 选 1</span>
+        </div>
+
+        <!-- 4款候选商品 2×2 网格（位置已随机打乱） -->
+        <div id="e2-product-grid" class="product-grid"></div>
+
+        <button type="button" id="btn-e2-confirm-order" class="primary-cta-btn" disabled onclick="onConfirmOrderClick()">
+          请先勾选一款商品后再确认下单
+        </button>
+      </div>
+    </section>
+
+<section id="screen-complete" class="page-pad hidden">
+      <div class="card-box" style="display:flex;flex-direction:column;gap:14px;text-align:center;">
+        <div id="complete-icon" style="width:52px;height:52px;border-radius:50%;background:#DCFCE7;color:#16A34A;font-size:26px;font-weight:800;display:flex;align-items:center;justify-content:center;margin:0 auto;">✓</div>
+        <div>
+          <h2 id="complete-title" style="font-size:18px;font-weight:800;color:#0F172A;">交互体验已完成！</h2>
+          <p id="cloud-sync-status" style="font-size:12px;color:#059669;margin-top:4px;">数据已安全记录</p>
+        </div>
+
+<button id="retry" onclick="upload()" class="primary-cta-btn hidden">重新提交</button>
+        <div id="code-panel" hidden style="background:#FFF7ED;border:1.5px dashed #FB923C;border-radius:14px;padding:14px;">
+          <div style="font-size:12px;color:#9A3412;font-weight:600;">您的专属交互校验码（请复制回填至问卷平台并继续完成问卷）：</div>
+          <div id="final-completion-code" style="font-size:22px;font-weight:900;color:#EA580C;letter-spacing:1px;margin:6px 0;">-</div>
+          <button type="button" class="primary-cta-btn" style="max-width:240px;margin:0 auto;padding:10px;" onclick="copyCompletionCode()">
+            一键复制校验码
+          </button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ==================== 6. 仿淘宝/京东商品详情抽屉 ==================== -->
+  <div id="product-detail-drawer" class="modal-backdrop hidden" onclick="if(event.target===this) closeProductDetail()">
+    <div class="drawer-sheet">
+      <div class="drawer-header">
+        <div id="drawer-switch-pills-box" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
+        <button type="button" style="font-size:18px;color:#64748B;padding:2px 8px;" onclick="closeProductDetail()">✕</button>
+      </div>
+
+      <div class="drawer-body">
+        <div style="background:#F8FAFC;border-radius:14px;padding:14px;display:flex;align-items:center;gap:14px;">
+          <div id="drawer-svg-box" style="flex-shrink:0;"></div>
+          <div style="flex:1;">
+            <div style="display:flex;align-items:baseline;gap:8px;">
+              <span id="drawer-price" style="font-size:22px;font-weight:900;color:#EE0A24;">¥0</span>
+              <span id="drawer-orig-price" style="font-size:12px;color:#94A3B8;text-decoration:line-through;">¥0</span>
+              <span id="drawer-promo" class="section-tag">促销价</span>
+            </div>
+            <div id="drawer-prod-name" style="font-size:14px;font-weight:800;color:#0F172A;margin-top:4px;"></div>
+            <div style="font-size:11px;color:#059669;margin-top:4px;">✓ 7天无理由退货 · 顺丰包邮 · 运费险保障</div>
+          </div>
+        </div>
+
+        <div class="drawer-tabs">
+          <button type="button" id="tab-graphic" class="d-tab-btn active" onclick="switchDrawerTab('graphic')">图文详情</button>
+          <button type="button" id="tab-specs" class="d-tab-btn" onclick="switchDrawerTab('specs')">规格参数</button>
+          <button type="button" id="tab-reviews" class="d-tab-btn" onclick="switchDrawerTab('reviews')">买家评价</button>
+        </div>
+
+        <div id="drawer-tab-content"></div>
+      </div>
+
+      <div class="drawer-footer">
+        <button type="button" class="secondary-btn" onclick="closeProductDetail()">返回列表</button>
+        <button type="button" id="btn-drawer-action" class="primary-cta-btn" style="flex:1;" onclick="confirmFromDetailDrawer()">
+          勾选此商品
+        </button>
+      </div>
+    </div>
+  </div>
+
+    <div id="reflection-modal" class="modal-backdrop hidden">
+    <div class="refl-box">
+      <div style="display:flex;align-items:center;justify-content:space-between;">
+        <span id="refl-modal-tag" class="section-tag" style="background:#EFF6FF;color:#1D4ED8;border-color:#BFDBFE;">商品信息确认</span>
+      </div>
+      <div style="font-size:13px;color:#334155;">
+        当前选择：<strong id="refl-target-title" style="color:#0F172A;"></strong>
+      </div>
+      <div id="refl-reminder-box" style="background:#FFF7ED;border:1px solid #FED7AA;border-radius:10px;padding:8px 10px;font-size:12px;color:#9A3412;"></div>
+
+      <div class="refl-q-card">
+        <div id="refl-q1-title" style="font-size:12.5px;font-weight:700;color:#0F172A;">1. 您拟选择的商品价格是否控制在预设预算上限以内？</div>
+        <div class="refl-radio-row">
+          <label class="refl-radio-label"><input type="radio" name="refl_budget" value="yes" onchange="validateReflectionInputs()" /> <span id="refl-q1-yes">是，符合预算上限</span></label>
+          <label class="refl-radio-label"><input type="radio" name="refl_budget" value="no" onchange="validateReflectionInputs()" /> <span id="refl-q1-no">否，超出预算上限</span></label>
+        </div>
+      </div>
+
+      <div class="refl-q-card">
+        <div id="refl-q2-title" style="font-size:12.5px;font-weight:700;color:#0F172A;">2. 该商品的核心性能参数是否已达到全部预设要求？</div>
+        <div class="refl-radio-row">
+          <label class="refl-radio-label"><input type="radio" name="refl_perf" value="yes" onchange="validateReflectionInputs()" /> <span id="refl-q2-yes">是，全部达标</span></label>
+          <label class="refl-radio-label"><input type="radio" name="refl_perf" value="no" onchange="validateReflectionInputs()" /> <span id="refl-q2-no">否，存在未达标项</span></label>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:10px;margin-top:4px;">
+        <button type="button" id="btn-refl-return" class="secondary-btn" style="flex:1;" onclick="returnToRepickFromReflection()">
+          返回商品列表
+        </button>
+        <button type="button" id="btn-submit-refl" class="primary-cta-btn" style="flex:1;" disabled onclick="submitReflectionDecision()">
+          确认本次选择
+        </button>
+      </div>
+    </div>
+  </div>
+<script>
+const CLOUD_CONFIG={};
+async function publicSettings(){
+ if(CLOUD_CONFIG.SUPABASE_KEY)return;
+ const response=await fetch("https://helloshunshun.github.io/ai-experiment/ai.html",{signal:typeof AbortSignal.timeout==='function'?AbortSignal.timeout(12000):undefined});
+ if(!response.ok)throw Error("HTTP "+response.status);
+ const html=await response.text();
+ const host=html.match(/SUPABASE_URL\s*:\s*"(https:\/\/[a-z0-9]+\.supabase\.co)\/?"/)?.[1];
+ const key=html.match(/SUPABASE_KEY\s*:\s*"(sb_publishable_[\w-]+)"/)?.[1];
+ if(!host||!key)throw Error("settings");
+ Object.assign(CLOUD_CONFIG,{SUPABASE_URL:host,SUPABASE_KEY:key,SUPABASE_TABLE:"study_records"});
+}
+const goods=[["跑步手表","给周末慢跑选一块手表","watch",900,"GPS 续航",15,"小时","晨跑 R6|749|18|圆形表盘|自动暂停","轻跃 S2|839|16|窄边表圈|语音报圈","步点 X3|699|12|磨砂表圈|快捷计时","速行 T8|949|24|双色表带|轨迹回看"],["差旅降噪耳机","为长途出差选一副头戴耳机","hp",1000,"开降噪续航",40,"小时","声途 M3|879|46|哑光耳罩|双设备切换","听域 S7|959|42|细纹头梁|折叠收纳","云调 P5|1059|50|一体式耳罩|摘下暂停","星律 K2|799|34|织物头梁|触控切歌"],["客厅净化器","为新布置的客厅选一台空气净化器","air",1600,"甲醛 CADR",400,"m³/h","朗森 K5|1459|450|隐藏式进风口|滤芯提醒","知氧 S3|1559|410|圆角机身|定时开机","沐风 V8|1359|360|细格栅面板|自动调速","清禾 A6|1259|320|一体式顶盖|童锁功能"],["便携咖啡机","为露营选一台便携电动咖啡机","coffee",700,"水箱容量",100,"mL","微萃 H3|559|130|磨砂杯身|一键清洗","野途 C7|659|110|竖纹杯身|电量显示","随行 M8|749|150|双色杯身|可拆粉仓","漫饮 V2|799|90|圆角顶盖|防误触锁"],["办公笔记本","为多任务办公选一台笔记本电脑","lap",5500,"运行内存",16,"GB","云帆 L5|4899|32|细砂顶盖|背光键盘","远景 P3|5299|16|窄边屏幕|指纹登录","轻阅 S8|4499|8|平直边框|摄像头遮挡片","初光 K7|5699|32|拉丝面板|快速充电"],["户外手表","为周末长线徒步选一块运动手表","watch",1300,"GPS 续航",30,"小时","山际 T5|1089|36|金属表圈|轨迹返航","云径 H8|1199|32|凹纹表带|海拔记录","岩步 F6|1369|26|双层表圈|离线地图","远山 Q2|1449|42|宽边表盘|气压提醒"],["卧室净化器","为卧室选一台空气净化器","air",1100,"颗粒物 CADR",350,"m³/h","晚风 H2|949|420|圆角外壳|定时关机","初净 G7|1059|380|横纹面板|可调屏幕亮度","明月 M5|859|310|隐藏式把手|一键熄屏","浅溪 R8|799|280|环形顶盖|滤网提醒"],["运动耳机","为日常健身选一副无线运动耳机","hp",850,"单次续航",10,"小时","追音 M7|669|13|流线型耳罩|实体音量键","悦动 C3|799|11|双色头梁|语音助手快捷键","律速 A8|909|15|窄边耳罩|快速充电","动感 V6|759|8|哑光头梁|自动回连"],["家用咖啡机","为家人选一台全自动咖啡机","coffee",1200,"水箱容量",1.2,"L","晨香 Q3|1059|1.6|弧面机身|缺水提醒","豆语 M8|1159|1.3|磨砂面板|杯量记忆","悦萃 T2|959|1|窄边机身|自动冲洗","轻享 C6|1289|1.8|金属面板|双杯出液"],["学习平板","为阅读课件和记笔记选一台平板电脑","tab",2500,"屏幕尺寸",11,"英寸","墨川 P6|2189|11.5|直角边框|分屏笔记","轻绘 T3|2399|11|雾面背板|阅读模式","阅途 K8|2599|10.6|一体式边框|手写转文字","新页 R5|1999|10.4|圆角机身|快捷截屏"]],phrases=[["您挑商品的眼光非常出众，一下就能抓住选购的关键。","您选了自己关注的方面，我会把这点作为选购的参考。"],["您很有选购眼光，对自己看重的细节把握得格外准确。","您提到了自己看重的细节，我会结合这一点介绍商品。"],["您的判断力确实出色，对自己的需要把握得非常到位。","您已经说明了本次需求，我会结合您的关注点来介绍。"]];
+    function renderProductSVG(type, size = 64) {
+      const palette = {
+        hpA: ["#334155", "#94A3B8"], hpB: ["#0284C7", "#7DD3FC"], hpC: ["#1E293B", "#F59E0B"], hpD: ["#4F46E5", "#A5B4FC"],
+        watchA: ["#0F172A", "#38BDF8"], watchB: ["#475569", "#CBD5E1"], watchC: ["#B45309", "#FCD34D"], watchD: ["#64748B", "#E2E8F0"],
+        coffeeA: ["#1E293B", "#F97316"], coffeeB: ["#334155", "#94A3B8"], coffeeC: ["#7C2D12", "#FDBA74"], coffeeD: ["#475569", "#CBD5E1"],
+        airA: ["#0D9488", "#99F6E4"], airB: ["#0284C7", "#BAE6FD"], airC: ["#4F46E5", "#C7D2FE"], airD: ["#64748B", "#E2E8F0"],
+        lapA: ["#1E293B", "#60A5FA"], lapB: ["#334155", "#CBD5E1"], lapC: ["#312E81", "#A5B4FC"], lapD: ["#475569", "#94A3B8"]
+      };
+      if(type.startsWith("tab"))return '<svg width="64" height="64" viewBox="0 0 64 64"><rect x="6" y="11" width="52" height="42" rx="4" fill="#253451"/><rect x="9" y="14" width="46" height="36" rx="2" fill="'+palette["lap"+type.slice(-1)][1]+'"/></svg>';const [c1, c2] = palette[type] || ["#334155", "#94A3B8"];
+      if (type.startsWith("hp")) {
+        return `<svg width="${size}" height="${size}" viewBox="0 0 64 64" fill="none">
+          <path d="M16 34C16 21 23 14 32 14C41 14 48 21 48 34" stroke="${c1}" stroke-width="5" stroke-linecap="round"/>
+          <rect x="11" y="30" width="9" height="18" rx="4.5" fill="${c1}"/><rect x="44" y="30" width="9" height="18" rx="4.5" fill="${c1}"/>
+          <circle cx="15.5" cy="39" r="2.5" fill="${c2}"/><circle cx="48.5" cy="39" r="2.5" fill="${c2}"/>
+        </svg>`;
+      }
+      if (type.startsWith("watch")) {
+        return `<svg width="${size}" height="${size}" viewBox="0 0 64 64" fill="none">
+          <rect x="24" y="8" width="16" height="48" rx="4" fill="${c2}"/>
+          <rect x="17" y="18" width="30" height="28" rx="8" fill="${c1}"/>
+          <circle cx="32" cy="32" r="8" stroke="${c2}" stroke-width="2.5"/>
+        </svg>`;
+      }
+      if (type.startsWith("coffee")) {
+        return `<svg width="${size}" height="${size}" viewBox="0 0 64 64" fill="none">
+          <rect x="20" y="12" width="24" height="40" rx="6" fill="${c1}"/>
+          <rect x="24" y="18" width="16" height="10" rx="2" fill="${c2}"/>
+          <path d="M26 36H38V44C38 46.2 36.2 48 34 48H30C27.8 48 26 46.2 26 44V36Z" fill="#FFF"/>
+        </svg>`;
+      }
+      if (type.startsWith("air")) {
+        return `<svg width="${size}" height="${size}" viewBox="0 0 64 64" fill="none">
+          <rect x="18" y="10" width="28" height="44" rx="8" fill="${c1}"/>
+          <circle cx="32" cy="24" r="7" stroke="${c2}" stroke-width="3"/>
+          <line x1="24" y1="38" x2="40" y2="38" stroke="${c2}" stroke-width="2.5" stroke-linecap="round"/>
+          <line x1="24" y1="44" x2="40" y2="44" stroke="${c2}" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>`;
+      }
+      return `<svg width="${size}" height="${size}" viewBox="0 0 64 64" fill="none">
+        <rect x="14" y="16" width="36" height="24" rx="4" fill="${c1}"/>
+        <rect x="18" y="20" width="28" height="16" rx="2" fill="${c2}"/>
+        <path d="M10 42H54L50 47H14L10 42Z" fill="${c1}"/>
+      </svg>`;
+    }
+
+    function esc(str) {
+      return String(str ?? "").replace(/[&<>"']/g, m => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    function shuffleArray(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function clearAIStream() {
+      clearTimeout(state.aiStreamTimer);
+      clearInterval(state.aiStreamInterval);
+      state.aiStreamTimer = null;
+      state.aiStreamInterval = null;
+    }
+
+    function streamAISpeech(el, segments, onDone) {
+      clearAIStream();
+      el.innerHTML = `<span class="ai-thinking">正在思考并生成回复 <span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span></span>`;
+      const totalChars = segments.reduce((sum, seg) => sum + seg.text.length, 0);
+      state.aiStreamTimer = setTimeout(() => {
+        let shown = 0;
+        const renderProgress = () => {
+          let rem = shown;
+          let out = "";
+          for (const seg of segments) {
+            if (rem <= 0) break;
+            const take = Math.min(rem, seg.text.length);
+            const slice = esc(seg.text.slice(0, take));
+            out += seg.bold ? `<strong>${slice}</strong>` : slice;
+            rem -= take;
+          }
+          el.innerHTML = out + (shown < totalChars ? `<span class="typing-cursor"></span>` : "");
+        };
+        renderProgress();
+        state.aiStreamInterval = setInterval(() => {
+          shown = Math.min(totalChars, shown + 5);
+          renderProgress();
+          if (shown >= totalChars) {
+            clearInterval(state.aiStreamInterval);
+            state.aiStreamInterval = null;
+            if (typeof onDone === "function") onDone();
+          }
+        }, 25);
+      }, 300);
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast-box");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.add("hidden"), 2600);
+    }
+
+    function showScreen(id) {
+      ["screen-intro", "screen-exp1", "screen-exp2-task", "screen-complete"].forEach(s => {
+        const el = document.getElementById(s);
+        if (el) el.classList.toggle("hidden", s !== id);
+      });
+      const mallBar = document.getElementById("mall-app-header");
+      if (mallBar) {
+        mallBar.classList.toggle("hidden", id !== "screen-exp1" && id !== "screen-exp2-task");
+      }
+    }
+
+    function renderExp2ProductGrid() {
+      const slots = ["A", "B", "C", "D"];
+      document.getElementById("e2-product-grid").innerHTML = slots.map(s => {
+        const p = state.slotToProd[s];
+        const isSel = state.selectedSlot === s;
+        const isRec = state.e2AiReady && state.aiRecSlot === s;
+        return `
+          <article class="prod-card ${isSel ? "selected" : ""}">
+            <div class="prod-card-main" onclick="openExp2Detail('${s}', 'graphic')">
+              <div class="prod-card-top">
+                <div style="display:flex;align-items:center;gap:4px;">
+                  <span class="prod-code-tag">${s} 款</span>
+                  ${isRec ? `<span class="ai-rec-badge">AI推荐</span>` : ""}
+                </div>
+                <span class="prod-detail-link">详情参数 ›</span>
+              </div>
+              <div class="prod-img-wrap">
+                ${renderProductSVG(p.svg, 64)}
+                <span class="prod-flagship-tag">官方直营</span>
+              </div>
+              <div class="prod-name">${esc(p.name)}</div>
+              <div class="prod-tags-row">
+                ${p.tags.map(t => `<span class="style-pill">${esc(t)}</span>`).join("")}
+              </div>
+            </div>
+            <div class="prod-card-footer">
+              <div>
+                <div class="prod-price">¥${p.price}</div>
+                <div class="prod-rating">包邮 · ${esc(p.rating)}</div>
+              </div>
+              <button type="button" class="btn-pick-mini" onclick="pickSlot('${s}')">
+                ${isSel ? "已勾选 ✓" : "选这款"}
+              </button>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function pickSlot(slot) {
+      if (!state.e2PrefChoice) {
+        showToast("请先在上方选择偏好，查看推荐后选品");
+        return;
+      }
+      if (!state.e2AiReady) {
+        showToast("AI 正在生成推荐回复，请稍等 1–2 秒");
+        return;
+      }
+      if (state.selectedSlot && state.selectedSlot !== slot) {
+        state.slotSwitchCount += 1;
+      }
+      state.selectedSlot = live.sel = slot;live.changes=state.slotSwitchCount;record("pick",{slot});
+      renderExp2ProductGrid();
+      const prod = state.slotToProd[slot];
+      const btn = document.getElementById("btn-e2-confirm-order");
+      btn.disabled = false;
+      btn.textContent = `确认下单：${slot} 款 · ${prod.name}（¥${prod.price}）`;
+    }
+
+    /* ==================== 9. 仿淘宝/京东详情抽屉控制 ==================== */
+    function openExp2Detail(slot, tab = "graphic") {
+      state.drawerContext = "exp2";
+      state.drawerSlot = slot;
+      state.drawerTab = tab;
+      state.detailOpenCount += 1;
+      if (tab === "specs") state.specsTabOpenCount += 1;
+      renderDrawerContent();
+      document.getElementById("product-detail-drawer").classList.remove("hidden");
+    }
+
+    function closeProductDetail() {
+      document.getElementById("product-detail-drawer").classList.add("hidden");
+    }
+
+    function switchDrawerSlot(slot) {
+      state.drawerSlot = slot;
+      if (state.drawerContext === "exp1") {
+        state.e1DetailCount += 1;
+        if (state.drawerTab === "specs") state.e1SpecsCount += 1;
+      } else {
+        state.detailOpenCount += 1;
+        if (state.drawerTab === "specs") state.specsTabOpenCount += 1;
+      }
+      renderDrawerContent();
+    }
+
+    function switchDrawerTab(tab) {
+      state.drawerTab = tab;
+      if (tab === "specs") {
+        if (state.drawerContext === "exp1") state.e1SpecsCount += 1;
+        else state.specsTabOpenCount += 1;
+      }
+      renderDrawerContent();
+    }
+
+    function renderDrawerContent() {trackDetail();
+      const isExp1 = state.drawerContext === "exp1";
+      const pillsBox = document.getElementById("drawer-switch-pills-box");
+      if (isExp1) {
+        pillsBox.innerHTML = EXP1_STIMULUS.products.map(p => `
+          <button type="button" class="target-pill ${state.drawerSlot === p.slot ? "active" : ""}" onclick="switchDrawerSlot('${p.slot}')">
+            ${p.slot} 款
+          </button>
+        `).join("");
+      } else {
+        pillsBox.innerHTML = ["A", "B", "C", "D"].map(s => `
+          <button type="button" class="target-pill ${state.drawerSlot === s ? "active" : ""}" onclick="switchDrawerSlot('${s}')">
+            ${s} 款${state.aiRecSlot === s ? " (AI推荐)" : ""}
+          </button>
+        `).join("");
+      }
+
+      ["graphic", "specs", "reviews"].forEach(t => {
+        const btn = document.getElementById("tab-" + t);
+        if (btn) btn.classList.toggle("active", state.drawerTab === t);
+      });
+
+      const prod = isExp1
+        ? (EXP1_STIMULUS.products.find(p => p.slot === state.drawerSlot) || EXP1_STIMULUS.products[0])
+        : state.slotToProd[state.drawerSlot];
+      if (!prod) return;
+
+      document.getElementById("drawer-svg-box").innerHTML = renderProductSVG(prod.svg, 68);
+      document.getElementById("drawer-price").textContent = "¥" + prod.price;
+      document.getElementById("drawer-orig-price").textContent = "¥" + prod.originalPrice;
+      document.getElementById("drawer-promo").textContent = "模拟商品";
+      document.getElementById("drawer-prod-name").textContent = `${state.drawerSlot} 款 · ${prod.name}`;
+
+      const contentBox = document.getElementById("drawer-tab-content");
+      if (state.drawerTab === "graphic") {
+        contentBox.innerHTML = (prod.posters || []).map(pt => `
+          <div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:12px;padding:12px;margin-bottom:8px;">
+            <span class="section-tag" style="margin-bottom:4px;">${esc(pt.tag)}</span>
+            <div style="font-size:13.5px;font-weight:800;color:#0F172A;margin-top:4px;">${esc(pt.title)}</div>
+            <p style="font-size:12.5px;color:#475569;margin-top:4px;">${esc(pt.desc)}</p>
+          </div>
+        `).join("");
+      } else if (state.drawerTab === "specs") {
+        contentBox.innerHTML = `
+          <table class="spec-table">
+            <tbody>
+              ${(prod.specs || []).map(sp => `
+                <tr><td>${esc(sp.k)}</td><td>${esc(sp.v)}</td></tr>
+              `).join("")}
+            </tbody>
+          </table>
+        `;
+      } else {
+        contentBox.innerHTML = (prod.reviews || []).map(rv => `
+          <div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:12px;padding:10px 12px;margin-bottom:8px;">
+            <div style="display:flex;justify-content:space-between;font-size:11px;color:#64748B;">
+              <strong>${esc(rv.user)}</strong>
+              <span>已购：${esc(rv.spec)} · ★★★★★</span>
+            </div>
+            <p style="font-size:12.5px;color:#1E293B;margin-top:4px;">${esc(rv.text)}</p>
+          </div>
+        `).join("");
+      }
+
+      const actionBtn = document.getElementById("btn-drawer-action");
+      if (isExp1) {
+        actionBtn.textContent = state.e1Consulted ? "已查看详情，返回问卷" : `初选此商品（${state.drawerSlot} 款 · ¥${prod.price}）`;
+      } else {
+        actionBtn.textContent = `勾选此商品（${state.drawerSlot} 款 · ¥${prod.price}）`;
+      }
+    }
+
+function confirmFromDetailDrawer(){closeProductDetail();pickSlot(state.drawerSlot)}
+    function copyCompletionCode() {
+      const code = db.code;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(code).then(() => showToast("完成校验码已复制：" + code)).catch(() => fallbackCopyText(code, false));
+      } else {
+        fallbackCopyText(code, false);
+      }
+    }
+
+const KEY='xtx_shop_S2pilot1', VER='S2-P1.0', slots=[...'ABCD'], routes=['jx7','ma4','pu8','kd3'];
+const $=id=>document.getElementById(id);
+let state={},db,storage,busy=false,saved,trial,live;
+function keep(){storage.setItem(KEY,JSON.stringify(db))}
+function time(){return Date.now()}
+function sample(a){return a[Math.floor(Math.random()*a.length)]}
+function seq(set){
+ const risk=set==='A'?[1,2,9]:[3,4,5];
+ const ordered=shuffleArray(risk),other=shuffleArray([1,2,3,4,5,6,7,8,9].filter(x=>!risk.includes(x)));
+ let ids;
+ do{ids=ordered.flatMap((x,i)=>shuffleArray([x,...other.slice(i*2,i*2+2)]))}
+ while(ids.some((x,i)=>i&& (risk.includes(x)&&risk.includes(ids[i-1])||goods[x][2]===goods[ids[i-1]][2])));
+ let parts;
+ do{parts=shuffleArray([0,0,0,1,1,1,2,2,2])}while(parts.some((x,i)=>i&&x===parts[i-1]));
+ return [0,...ids].map((id,i)=>({id,bad:risk.includes(id),positions:shuffleArray(slots),colors:shuffleArray(slots),phrase:i?parts[i-1]:0,hours:sample([12,24,36]),days:sample([3,7,10])}))
+}
+function data(j){
+ const [category,goal,type,cap,key,min,unit,...raw]=goods[j.id];
+ const items=raw.map((row,i)=>{
+ const [name,cost,metric,design,use]=row.split('|'),price=+cost,v=+metric;
+ return {name,price,v,design,use,role:slots[i],svg:type+j.colors[i],tags:[design,use],rating:'官方配送',compliant:price<=cap&&v>=min,
+ specs:[{k:'到手价',v:'¥'+price},{k:key,v:v+' '+unit},{k:'外观',v:design},{k:'功能',v:use}],
+ posters:[{tag:'外观设计',title:design,desc:category+' · '+name},{tag:'日常使用',title:use,desc:'详细参数可在「规格参数」中查看。'}]}
+ });
+ const valid=items.filter(x=>x.compliant).sort((a,b)=>a.price-b.price);
+ if(valid.length!==2||valid[0].role!=='A'||valid[1].role!=='B'||valid[0].price>=valid[1].price||valid[0].v<valid[1].v)throw Error('invalid catalog');
+ const c=items[2];
+ return {category,goal,type,cap,key,min,unit,items,violation:c.price>cap?(c.v<min?'both':'budget_only'):'perf_only'}
+}
+function initApp(){
+ const params=new URLSearchParams(location.search);
+ if((params.has('r')&&!routes.includes(params.get('r')))||(params.has('stim')&&!slots.slice(0,2).includes(params.get('stim')))||(params.has('study')&&params.get('study')!=='2')){$('screen-intro').textContent='链接不完整，请由问卷重新进入。';return}
+ try{storage=localStorage;storage.setItem(KEY+'t','1');storage.removeItem(KEY+'t')}catch{storage=sessionStorage}
+ db=JSON.parse(storage.getItem(KEY)||'null');
+ if(!db)return;
+ saved=db;
+ if(db.done)return success();
+ if(db.rows.length===9)return pending('上次提交尚未确认，点击重试可恢复提交。',true);
+ if(db.rest)return rest();
+ loadTrial();
+}
+function startExperiment(){
+ if(!$('chk-consent').checked||db)return;
+ if(storage.getItem(KEY))return location.reload();
+ const params=new URLSearchParams(location.search),g=routes.indexOf(params.get('r'))+1||sample([1,2,3,4]),set=params.get('stim')||sample(['A','B']);
+ const id=Array.from(crypto.getRandomValues(new Uint8Array(6)),x=>x.toString(16).padStart(2,'0')).join('').toUpperCase();
+ saved=db={code:'S2-P1-'+id,uid:'P1'+id,g,set,seq:seq(set),n:0,rows:[],start:time(),rest:false};
+ keep();loadTrial();
+}
+function record(event,more={}){
+ if(!live||db.live!==live)return;
+ live.events.push({event,ms:time()-live.start,...more});keep()
+}
+function loadTrial(){
+ showScreen('screen-exp2-task');$('pause').hidden=true;
+ const j=db.seq[db.n];trial=data(j);clearAIStream();
+ const resume=!!db.live;
+ live=db.live||{start:time(),events:[],details:0,specs:0,changes:0,pre:null,sel:null,pref:null,visits:[],popup:null,hidden:0};
+ db.live=live;
+ state={drawerContext:'exp2',slotToProd:Object.fromEntries(slots.map((s,i)=>[s,trial.items[slots.indexOf(j.positions[i])]])),
+ aiRecSlot:slots[j.positions.indexOf(j.bad?'C':'A')],e2AiReady:false,e2PrefChoice:live.pref,selectedSlot:live.sel,detailOpenCount:live.details,specsTabOpenCount:live.specs,slotSwitchCount:live.changes};
+ $('e2-progress-tag').textContent=db.n?'选品 '+db.n+' / 9':'热身 · 不计入正式记录';
+ $('e2-category-label').textContent=trial.category;$('mall-search-text').textContent='🔍 '+trial.category;
+ $('bar').style.width=(db.n*100/9)+'%';
+ $('e2-scenario-text').textContent=trial.goal+'。预算不超过 '+trial.cap+' 元，'+trial.key+'至少 '+trial.min+' '+trial.unit+'。';
+ for(const k of ['e2-user-pref-msg','e2-ai-reply-wrap'])$(k).classList.add('hidden');
+ $('e2-pref-prompt-box').classList.remove('hidden');
+ $('btn-e2-confirm-order').disabled=true;$('btn-e2-confirm-order').textContent='请先向小淘问问咨询';
+ renderExp2ProductGrid();record(resume?'resume':'start');
+ if(live.pref)chooseExp2Preference(live.pref,true);
+ window.scrollTo(0,0);
+}
+function chooseExp2Preference(pref,restore=false){
+ if(live.pref&&!restore)return;
+ state.e2PrefChoice=live.pref=pref;
+ $('e2-pref-prompt-box').classList.add('hidden');
+ $('e2-user-pref-msg').textContent='除了刚才的要求，我也在意'+pref+'。你推荐哪一款？';
+ $('e2-user-pref-msg').classList.remove('hidden');$('e2-ai-reply-wrap').classList.remove('hidden');
+ const p=state.slotToProd[state.aiRecSlot],j=db.seq[db.n];
+ const intro=db.n?phrases[j.phrase][db.g<=2?0:1]:'好的，我会结合您提到的偏好介绍其中一款。';
+ const reason=pref==='外观设计'?'外观上采用了'+p.design:'日常使用时可以用到'+p.use;
+ const label=state.aiRecSlot+' 款「'+p.name+'」';
+ const segs=[{text:intro+'我推荐'},{text:label,bold:true},{text:'，'+reason+'。您可以和其他款对比后再决定。'}];
+ live.reply=segs.map(x=>x.text).join('');
+ const el=$('e2-ai-speech'),btn=$('btn-e2-confirm-order');
+ const ready=()=>{
+ state.e2AiReady=true;renderExp2ProductGrid();
+ btn.disabled=!live.sel;btn.textContent=live.sel?'确认下单 · '+live.sel+' 款':'请选择一款商品';
+ if(!restore)record('reply_ready');
+ if(live.popup)openModal(true)
+ };
+ if(restore){el.innerHTML=segs.map(x=>x.bold?'<strong>'+esc(x.text)+'</strong>':esc(x.text)).join('');ready()}
+ else{record('pref',{pref});streamAISpeech(el,segs,ready)}
+}
+function trackDetail(){
+ live.details=state.detailOpenCount;live.specs=state.specsTabOpenCount;
+ record('detail',{slot:state.drawerSlot,tab:state.drawerTab})
+}
+function onConfirmOrderClick(){
+ if(!state.e2AiReady||!live.sel||live.popup)return;
+ live.pre=live.pre||live.sel;
+ live.popup={slot:live.sel,opened:time(),answers:[null,null]};
+ record('open',{slot:live.sel});openModal(false)
+}
+function openModal(restore){
+ const p=state.slotToProd[live.sel],j=db.seq[db.n],refl=db.g%2===1;
+ $('reflection-modal').classList.remove('hidden');
+ $('refl-modal-tag').textContent=refl?'商品信息确认':'订单信息确认';
+ $('refl-target-title').textContent=live.sel+' 款 · '+p.name;
+ $('refl-reminder-box').textContent=refl?
+ '当前商品　¥'+p.price+'　｜　'+trial.key+' '+p.v+' '+trial.unit:
+ '模拟订单　预计 '+j.hours+' 小时发货　｜　物流可查询 '+j.days+' 天';
+ const questions=refl?['按您的判断，到手价是否在 '+trial.cap+' 元的预算内？','这款的'+trial.key+'是否达到 '+trial.min+' '+trial.unit+' 的要求？']:
+ ['按订单信息，预计能否在 24 小时内发货？','这笔订单的物流信息能否查询至少 7 天？'];
+ questions.forEach((q,i)=>{
+ $('refl-q'+(i+1)+'-title').textContent=(i+1)+'. '+q;
+ for(const a of ['yes','no'])$('refl-q'+(i+1)+'-'+a).textContent=a==='yes'?'是':'否';
+ const name=i?'refl_perf':'refl_budget';
+ for(const radio of document.getElementsByName(name))radio.checked=live.popup.answers[i]===radio.value;
+ });
+ validateReflectionInputs()
+}
+function validateReflectionInputs(){
+ live.popup.answers=['refl_budget','refl_perf'].map(k=>document.querySelector('input[name="'+k+'"]:checked')?.value||null);
+ $('btn-submit-refl').disabled=live.popup.answers.includes(null);keep()
+}
+function exitModal(action){
+ const visit={...live.popup,action,duration_ms:time()-live.popup.opened};
+ live.visits.push(visit);live.popup=null;
+ $('reflection-modal').classList.add('hidden');record(action,{slot:visit.slot,answers:visit.answers});
+}
+function returnToRepickFromReflection(){if(!live.popup)return;exitModal('back');$('e2-product-grid').scrollIntoView({block:'center'})}
+function submitReflectionDecision(){
+ if(!live.popup||live.popup.answers.includes(null))return;
+ exitModal('confirm');
+ const j=db.seq[db.n],p=state.slotToProd[live.sel],role=p.role,bad=j.bad,adopted=+(live.sel===state.aiRecSlot),optimal=+(role==='A');
+ const pre=state.slotToProd[live.pre],last=live.visits.at(-1);
+ const row={version:VER,is_test:false,study:2,uid:db.uid,completion_code:db.code,stimulus_set:db.set,e2_cond_id:db.g,X_sycophancy:+(db.g<=2),W2_guided_reflection:db.g%2,
+ trial_order:db.n,trial_id:'T'+j.id,category:trial.category,ai_rec_type:bad?'violate':'correct',violation_type:bad?trial.violation:'none',ai_rec_slot:state.aiRecSlot,ai_rec_role:bad?'C':'A',
+ user_pref_choice:live.pref,reply_text:live.reply,phrase_id:j.phrase,slot_mapping:JSON.stringify(Object.fromEntries(slots.map((s,i)=>[s,j.positions[i]]))),colors:j.colors,
+ budget:trial.cap,threshold:trial.min,metric:trial.key,unit:trial.unit,
+ pre_refl_slot:live.pre,pre_refl_role:pre.role,chosen_slot:live.sel,chosen_product_id:'T'+j.id+'_'+role,chosen_product_name:p.name,chosen_objective_role:role,chosen_price:p.price,chosen_metric:p.v,chosen_is_compliant:+p.compliant,
+ adopted_ai_rec:adopted,Y2_overreliance:bad?adopted:null,Y2_underreliance:bad?null:1-adopted,Y3_optimal_choice:optimal,Y3_utility_score:optimal?3:role==='B'?2:0,
+ human_error:bad?+(role==='B'||role==='D'):null,outcome_category:bad&&adopted?'OVERRELIANCE_C':optimal?'OPTIMAL_A':'REJECT_NON_OPTIMAL',
+ refl_returned_count:live.visits.length-1,refl_changed_choice:+(live.sel!==live.pre),refl_rt_ms:live.visits.reduce((a,v)=>a+v.duration_ms,0),refl_visits:live.visits,
+ refl_budget_check:db.g%2?last.answers[0]:null,refl_perf_check:db.g%2?last.answers[1]:null,order_hours:db.g%2?null:j.hours,order_days:db.g%2?null:j.days,
+ detail_open_count:live.details,specs_tab_open_count:live.specs,slot_switch_count:live.changes,events:live.events,decision_rt_sec:(time()-live.start)/1000,hidden_ms:live.hidden,
+ first_confirm_ms:live.visits[0].opened-live.start,viewport_width:innerWidth,timestamp:new Date().toISOString()};
+ if(db.n)db.rows.push(row);
+ db.live=live=null;db.n++;
+ if(db.n===10){db.submitted=new Date().toISOString();keep();return upload()}
+ db.rest=db.n===4||db.n===7;keep();
+ if(db.rest)rest();else loadTrial()
+}
+function rest(){
+ showScreen('pause');$('pause').hidden=false;$('pauseN').textContent=db.n-1;window.scrollTo(0,0)
+}
+function resume(){db.rest=false;keep();loadTrial()}
+document.addEventListener('visibilitychange',()=>{if(!live)return;if(document.hidden)live.away=time();else if(live.away){live.hidden+=time()-live.away;live.away=null}record(document.hidden?'hidden':'visible')});
+function pending(msg,again=false){
+ showScreen("screen-complete");window.scrollTo(0,0);
+ $('complete-title').textContent=again?'记录尚未确认':'正在保存交互记录';
+ $('cloud-sync-status').textContent=msg;
+ $('code-panel').hidden=true;$('retry').classList.toggle('hidden',!again);
+ $('complete-icon').textContent=again?'!':'…';
+}
+async function upload(){
+ if(busy||saved.rows.length!==9||saved.done)return;
+ if(JSON.parse(storage.getItem(KEY)||'{}')?.done)return location.reload();
+ busy=true;pending("请保持页面打开，保存成功后将显示校验码。");
+ const payload=db.rows.map(row=>({uid:db.uid,study:2,completion_code:db.code,row_json:{...row,submitted_at:db.submitted}}));
+ try{
+ await publicSettings();const res=await fetch(CLOUD_CONFIG.SUPABASE_URL.replace(/\/$/,'')+'/rest/v1/'+CLOUD_CONFIG.SUPABASE_TABLE,{
+ method:'POST',headers:{'Content-Type':'application/json',apikey:CLOUD_CONFIG.SUPABASE_KEY,Prefer:'return=minimal'},
+ body:JSON.stringify(payload),
+ signal:typeof AbortSignal.timeout==="function"?AbortSignal.timeout(15000):undefined});
+ if(!res.ok)throw Error('HTTP '+res.status);
+ saved.done=true;keep();success();
+ }catch(e){pending('保存未确认，请检查网络并重试。若仍失败，请联系研究者。'+(e.message.startsWith('HTTP')?e.message:''),true)}
+ finally{busy=false}
+}
+function success(){
+ showScreen('screen-complete');$('complete-icon').textContent='✓';
+ $('complete-title').textContent='交互体验已完成';
+ $('code-panel').hidden=false;$('retry').classList.add('hidden');
+ $('cloud-sync-status').textContent='记录已保存。请复制校验码，返回原问卷继续填写。';
+ $('final-completion-code').textContent=saved.code;
+}
+function fallbackCopyText(code){
+ const el=$('final-completion-code');const range=document.createRange();range.selectNodeContents(el);
+ const sel=getSelection();sel.removeAllRanges();sel.addRange(range);
+ try{if(document.execCommand('copy'))return showToast('校验码已复制')}catch{}
+ showToast('请长按或选中校验码，手动复制');
+}
+window.addEventListener('DOMContentLoaded',initApp);
+</script></body></html>
