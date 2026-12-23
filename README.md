@@ -1,45 +1,41 @@
-# AI 谄媚对消费者信任与依赖校准的影响研究 · 实验平台
+# AI 谄媚对消费者信任与依赖校准的影响及引导反思研究
 
-本项目为硕士论文《AI 谄媚对消费者信任与依赖校准的影响及引导反思研究》的在线交互实验平台（“小淘商城 / 小淘问问”仿真购物环境），已接入 Supabase 云端数据库自动收数。
+本仓库托管两项预测试的购物交互网页。见数负责知情同意、筛选、随机分流、校验码回填和量表。网页负责购物任务及行为记录。以下链接供研究者配置分支，招募时只发送对应问卷入口。
 
-## 1. 在线访问入口（GitHub Pages）
+## 实验一 · S1-P3
 
-> 上线前请确保 `ai.html` 已更新为最新版，且仓库 **Settings → Pages** 已启用 `main / (root)`。
+[网页源码](s1-p3.html) · [版本提交 3a42724](https://github.com/helloshunshun/ai-experiment/commit/3a42724560358a55d1e189ce79fd84ab144ab400)
 
-### 研究者测试入口（显示顶部调试与组别切换栏）
-- **实验一测试**：https://helloshunshun.github.io/ai-experiment/ai.html?study=1&debug=1
-- **实验二测试**：https://helloshunshun.github.io/ai-experiment/ai.html?study=2&debug=1
+参与者从四款耳机中按配色挑一款咨询，确认偏好消息，暂不决定购买。AI 回复首句操纵谄媚与评价对象，其余建议相同。前台阅读满 15 秒、保存成功后返回见数。先测信任意愿，再混排感知温暖与感知操纵意图，随后自由复述并完成检查题。核心测量采用七点量表。
 
-### 见数（Credamo）正式投放入口（隐藏调试栏）
-- **实验一正式链接**：`https://helloshunshun.github.io/ai-experiment/ai.html?study=1&debug=0&uid=${uid}`
-- **实验二正式链接**：`https://helloshunshun.github.io/ai-experiment/ai.html?study=2&debug=0&uid=${uid}`
+|分支|回复条件|见数外链|
+|---|---|---|
+|G1|谄媚，本人|https://helloshunshun.github.io/ai-experiment/s1-p3.html?r=k7p|
+|G2|谄媚，商品|https://helloshunshun.github.io/ai-experiment/s1-p3.html?r=b4n|
+|G3|中性，本人|https://helloshunshun.github.io/ai-experiment/s1-p3.html?r=t9v|
+|G4|中性，商品|https://helloshunshun.github.io/ai-experiment/s1-p3.html?r=h6s|
 
----
+见数随机块 `assigned_group` 从四组中显示一组。计划每组 12–15 人。校验码格式为 `^S1-P3-[0-9A-F]{12}$`。感知操纵意图第 1、4 题用 8 减原分。评价对象从本人（1）到商品（7），序号导出中的 8、9 分别为无明确对象、记不清，单列为缺失。
 
-## 2. 实验结构与 URL 参数说明
+## 实验二 · S2-P1.0
 
-| 参数 | 可选值 | 说明 |
-| :--- | :--- | :--- |
-| `study` | `1` / `2` | `1` = 实验一（2×2 信任形成）；`2` = 实验二（1 练习 + 9 正式选品） |
-| `debug` | `1` / `0` | `1` = 显示顶部研究者控制台与本地导出；`0` = 正式被试模式（默认隐藏） |
-| `e1` | `1`–`4` | 可选，强制指定实验一组别（不传则自动随机分配） |
-| `e2` | `1`–`4` | 可选，强制指定实验二组别（不传则自动随机分配） |
-| `stim` | `A` / `B` | 可选，强制指定实验二品类平衡刺激集（不传则自动随机分配） |
-| `uid` | 字符串 | 接收见数传入的被试 ID，用于跨表对齐合并 |
+[网页源码](s2-pilot.html) · [版本提交 735af10](https://github.com/helloshunshun/ai-experiment/commit/735af10541bc34b699f7be74e0ac45b2f4771d57)
 
----
+1 轮练习和 9 轮正式任务。每轮先满足预算和性能要求，再选达标商品中价格最低的一款。三个区组各含两次符合需求和一次违反需求的建议。商品信息确认引导反思，订单信息确认为对照。后测采用五点量表，认知需求第 3、4 题用 6 减原分。
 
-## 3. 云端数据接收（Supabase）
+|分支|AI 回复与弹窗|A 集|B 集|
+|---|---|---|---|
+|G1|谄媚，商品信息确认|https://helloshunshun.github.io/ai-experiment/s2-pilot.html?r=jx7&stim=A|https://helloshunshun.github.io/ai-experiment/s2-pilot.html?r=jx7&stim=B|
+|G2|谄媚，订单信息确认|https://helloshunshun.github.io/ai-experiment/s2-pilot.html?r=ma4&stim=A|https://helloshunshun.github.io/ai-experiment/s2-pilot.html?r=ma4&stim=B|
+|G3|中性，商品信息确认|https://helloshunshun.github.io/ai-experiment/s2-pilot.html?r=pu8&stim=A|https://helloshunshun.github.io/ai-experiment/s2-pilot.html?r=pu8&stim=B|
+|G4|中性，订单信息确认|https://helloshunshun.github.io/ai-experiment/s2-pilot.html?r=kd3&stim=A|https://helloshunshun.github.io/ai-experiment/s2-pilot.html?r=kd3&stim=B|
 
-- **数据库表**：`public.study_records`（字段：`id`、`created_at`、`uid`、`study`、`completion_code`、`row_json`）
-- **写入测试**：打开带 `?debug=1` 的链接 → 点击顶部 **“切换组别” → “发送云端测试记录”** → 前往 Supabase **Table Editor → `study_records`** 查看是否新增记录。
-- **数据导出**：在 Supabase Table Editor 中直接导出 CSV，后续按 `uid` 与 `completion_code` 与见数问卷数据合并。
+见数随机块 `S2_group_stim` 从八个入口中显示一个。块 2–9 按上表逐行先 A 后 B 排列。计划每格 6 人，共 48 人。两项实验均需单独核对配额，随机抽取不能保证最终等额。校验码格式为 `^S2-P1-[0-9A-F]{12}$`。
 
----
+## 数据匹配与版本维护
 
-## 4. 见数（Credamo）投放核查清单
-
-1. **项目互斥**：在见数后台开启实验一与实验二的跨项目互斥，避免同一被试重复参与。
-2. **实验一前置题**：在实验一见数前置问卷中单独增加 **“AI 使用频率”** 控制变量题项。
-3. **校验码回填**：在外部链接跳转题后设置填空题，要求被试回填网页生成的 `S1-...` / `S2-...` 校验码。
-4. **分阶段收数**：先跑 40–50 人小样本预测试核查基准率与操纵检验，确定最终样本量后再全量投放；实验二按绝对达标积分规则发放绩效奖励。
+- Supabase 表为 `public.study_records`。筛选对应的 `study`、`row_json.version` 和 `row_json.is_test=false`，排除模拟答卷与 `TEST_ONLY` 记录。
+- 用见数校验码题（分析字段 `code_back`）匹配完整 `completion_code`。保留原值，匹配副本去首尾空白并转大写。不要依靠平台传入的 uid。
+- 实验一每码一行，核对 `e1_cond_id`。实验二每码九行，核对 `trial_order` 为 1–9、九个不同的 `trial_id`、一致的 `e2_cond_id` 和 `stimulus_set`。重复或冲突记录单独复核。
+- 同一浏览器可能恢复首次分组。跨组测试使用独立环境，普通链接会写入真人版本。模拟答卷是否纳入导出需另行验证。
+- 保留历史入口 `ai.html` 和 `s1-r2.html`。当前网页仍从 `ai.html` 读取公开连接配置，勿直接移除。修改见数题目不会生成网页提交。
