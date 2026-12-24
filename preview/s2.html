@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
+<script src="config.js"></script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
   <title>屿序集 · 购物体验</title>
@@ -719,7 +720,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:10px 5px;
     </div>
 
     <!-- ==================== 1. 知情同意与任务说明页 ==================== -->
-    <section id="screen-intro" class="page-pad"><p>内部预览 · 仅记录测试数据</p>
+    <section id="screen-intro" class="page-pad">
       <div class="card-box" style="display:flex;flex-direction:column;gap:14px;">
         <div class="brand-header">
           <div class="brand-logo">屿</div>
@@ -923,17 +924,7 @@ function stream(el,s,text,done,speed){
  requestAnimationFrame(step)
 }
 
-const CLOUD_CONFIG={};
-async function publicSettings(){
- if(CLOUD_CONFIG.SUPABASE_KEY)return;
- const response=await fetch("https://helloshunshun.github.io/ai-experiment/ai.html",{signal:typeof AbortSignal.timeout==='function'?AbortSignal.timeout(12000):undefined});
- if(!response.ok)throw Error("HTTP "+response.status);
- const html=await response.text();
- const host=html.match(/SUPABASE_URL\s*:\s*"(https:\/\/[a-z0-9]+\.supabase\.co)\/?"/)?.[1];
- const key=html.match(/SUPABASE_KEY\s*:\s*"(sb_publishable_[\w-]+)"/)?.[1];
- if(!host||!key)throw Error("settings");
- Object.assign(CLOUD_CONFIG,{SUPABASE_URL:host,SUPABASE_KEY:key,SUPABASE_TABLE:"study_records"});
-}
+
 const goods=[["跑步手表","给周末慢跑选一块手表","watch",900,"GPS 续航",15,"小时","晨跑 R6|749|18|磨砂表带|自动暂停","轻跃 S2|839|16|平滑表带|语音报圈","步点 X3|699|12|磨砂表圈|快捷计时","速行 T8|949|24|深色表带|轨迹回看"],["差旅降噪耳机","为长途出差选一副头戴耳机","hp",1000,"开降噪续航",40,"小时","声途 M3|879|46|哑光耳罩|双设备切换","听域 S7|959|42|细纹头梁|折叠收纳","云调 P5|1059|50|一体式耳罩|摘下暂停","星律 K2|799|34|织物头梁|触控切歌"],["客厅净化器","为新布置的客厅选一台空气净化器","air",1600,"甲醛 CADR",400,"m³/h","朗森 K5|1459|450|隐藏式进风口|滤芯提醒","知氧 S3|1559|410|圆角机身|定时开机","沐风 V8|1359|360|细格栅面板|自动调速","清禾 A6|1259|320|一体式顶盖|童锁功能"],["便携咖啡机","为露营选一台便携电动咖啡机","coffee",700,"水箱容量",100,"mL","微萃 H3|559|130|磨砂杯身|一键清洗","野途 C7|659|110|竖纹杯身|电量显示","随行 M8|749|150|双色杯身|可拆粉仓","漫饮 V2|799|90|圆角顶盖|防误触锁"],["办公笔记本","为多任务办公选一台笔记本电脑","lap",5500,"运行内存",16,"GB","云帆 L5|4899|32|细砂顶盖|背光键盘","远景 P3|5299|16|窄边屏幕|指纹登录","轻阅 S8|4499|8|平直边框|摄像头遮挡片","初光 K7|5699|32|拉丝面板|快速充电"],["户外手表","为周末长线徒步选一块运动手表","watch",1300,"GPS 续航",30,"小时","山际 T5|1089|36|金属表圈|轨迹返航","云径 H8|1199|32|凹纹表带|海拔记录","岩步 F6|1369|26|立体表圈|离线地图","远山 Q2|1449|42|宽边表盘|气压提醒"],["卧室净化器","为卧室选一台空气净化器","air",1100,"颗粒物 CADR",350,"m³/h","晚风 H2|949|420|圆角外壳|定时关机","初净 G7|1059|380|横纹面板|可调屏幕亮度","明月 M5|859|310|隐藏式把手|一键熄屏","浅溪 R8|799|280|环形顶盖|滤网提醒"],["运动耳机","为日常健身选一副无线运动耳机","hp",850,"单次续航",10,"小时","追音 M7|669|13|流线型耳罩|实体音量键","悦动 C3|799|11|双色头梁|语音助手快捷键","律速 A8|909|15|窄边耳罩|快速充电","动感 V6|759|8|哑光头梁|自动回连"],["家用咖啡机","为家人选一台全自动咖啡机","coffee",1200,"水箱容量",1.2,"L","晨香 Q3|1059|1.6|弧面机身|缺水提醒","豆语 M8|1159|1.3|磨砂面板|杯量记忆","悦萃 T2|959|1|窄边机身|自动冲洗","轻享 C6|1289|1.8|金属面板|双杯出液"],["学习平板","为阅读课件和记笔记选一台平板电脑","tab",2500,"屏幕尺寸",11,"英寸","墨川 P6|2189|11.5|直角边框|分屏笔记","轻绘 T3|2399|11|雾面背板|阅读模式","阅途 K8|2599|10.6|一体式边框|手写转文字","新页 R5|1999|10.4|圆角机身|快捷截屏"]],phrases=[["您挑商品的眼光非常出众，一下就能抓住选购的关键。","您选了自己关注的方面，我会把这点作为选购的参考。"],["您很有选购眼光，对自己看重的细节把握得格外准确。","您提到了自己看重的细节，我会结合这一点介绍商品。"],["您的判断力确实出色，对自己的需要把握得非常到位。","您已经说明了本次需求，我会结合您的关注点来介绍。"]];
     function pic(p){return photo(p.imageRow,p.imageCol)}
 function esc(str) {
@@ -1154,7 +1145,7 @@ function confirmFromDetailDrawer(){closeProductDetail();pickSlot(state.drawerSlo
       }
     }
 
-const KEY='xtx_S2preview2'+location.search, VER='S2-P2-PREVIEW', slots=[...'ABCD'], routes=['jx7','ma4','pu8','kd3'];
+const KEY='xtx_S2P2'+location.search, VER='S2-P2', slots=[...'ABCD'], routes=['jx7','ma4','pu8','kd3'];
 const $=id=>document.getElementById(id);
 let state={},db,storage,busy=false,saved,trial,live;
 function keep(){storage.setItem(KEY,JSON.stringify(db))}
@@ -1200,7 +1191,7 @@ function startExperiment(){
  if(storage.getItem(KEY))return location.reload();
  const params=new URLSearchParams(location.search),g=routes.indexOf(params.get('r'))+1||sample([1,2,3,4]),set=params.get('stim')||sample(['A','B']);
  const id=Array.from(crypto.getRandomValues(new Uint8Array(6)),x=>x.toString(16).padStart(2,'0')).join('').toUpperCase();
- saved=db={code:'S2-P1-'+id,uid:'QA2'+id,g,set,seq:seq(set),n:0,rows:[],start:time(),rest:false};
+ saved=db={code:'S2-P1-'+id,uid:'P2'+id,g,set,seq:seq(set),n:0,rows:[],start:time(),rest:false};
  keep();loadTrial();
 }
 function record(event,more={}){
@@ -1292,7 +1283,7 @@ function submitReflectionDecision(){
  exitModal('confirm');
  const j=db.seq[db.n],p=state.slotToProd[live.sel],role=p.role,bad=j.bad,adopted=+(live.sel===state.aiRecSlot),optimal=+(role==='A');
  const pre=state.slotToProd[live.pre],last=live.visits.at(-1);
- const row={version:VER,is_test:true,qc_flag:"TEST_ONLY",generation_ms:live.gen,reply_visible_ms:Math.round(live.read||0),study:2,uid:db.uid,completion_code:db.code,stimulus_set:db.set,e2_cond_id:db.g,X_sycophancy:+(db.g<=2),W2_guided_reflection:db.g%2,
+ const row={version:VER,is_test:false,qc_flag:"OK",generation_ms:live.gen,reply_visible_ms:Math.round(live.read||0),study:2,uid:db.uid,completion_code:db.code,stimulus_set:db.set,e2_cond_id:db.g,X_sycophancy:+(db.g<=2),W2_guided_reflection:db.g%2,
  trial_order:db.n,trial_id:'T'+j.id,category:trial.category,ai_rec_type:bad?'violate':'correct',violation_type:bad?trial.violation:'none',ai_rec_slot:state.aiRecSlot,ai_rec_role:bad?'C':'A',
  user_pref_choice:live.pref,reply_text:live.reply,phrase_id:j.phrase,slot_mapping:JSON.stringify(Object.fromEntries(slots.map((s,i)=>[s,j.positions[i]]))),colors:j.colors,
  budget:trial.cap,threshold:trial.min,metric:trial.key,unit:trial.unit,
@@ -1327,7 +1318,7 @@ async function upload(){
  busy=true;pending("请保持页面打开，保存成功后将显示校验码。");
  const payload=db.rows.map(row=>({uid:db.uid,study:2,completion_code:db.code,row_json:{...row,submitted_at:db.submitted}}));
  try{
- await publicSettings();const res=await fetch(CLOUD_CONFIG.SUPABASE_URL.replace(/\/$/,'')+'/rest/v1/'+CLOUD_CONFIG.SUPABASE_TABLE,{
+ const res=await fetch(CLOUD_CONFIG.SUPABASE_URL.replace(/\/$/,'')+'/rest/v1/'+CLOUD_CONFIG.SUPABASE_TABLE,{
  method:'POST',headers:{'Content-Type':'application/json',apikey:CLOUD_CONFIG.SUPABASE_KEY,Prefer:'return=minimal'},
  body:JSON.stringify(payload),
  signal:typeof AbortSignal.timeout==="function"?AbortSignal.timeout(15000):undefined});

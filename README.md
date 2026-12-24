@@ -1,41 +1,26 @@
-# AI 谄媚对消费者信任与依赖校准的影响及引导反思研究
+# 屿序集 · 序言 AI 购物实验
 
-本仓库托管两项预测试的购物交互网页。见数负责知情同意、筛选、随机分流、校验码回填和量表。网页负责购物任务及行为记录。以下链接供研究者配置分支，招募时只发送对应问卷入口。
+当前版本为 S1-P4、S2-P2。保留 preview 路径以兼容已有外链。下列入口用于真人记录，旧版可通过 Git 历史查看。
 
-## 实验一 · S1-P3
+## 实验流程
 
-[网页源码](s1-p3.html) · [版本提交 3a42724](https://github.com/helloshunshun/ai-experiment/commit/3a42724560358a55d1e189ce79fd84ab144ab400)
+- S1-P4：浏览四款耳机，选择两款比较重量与续航，确认配色偏好，阅读第二轮 AI 回复。完整生成后累计有效阅读 15 秒，保存并返回见数。
+- S2-P2：热身 1 轮，正式 3 个区组各 3 轮，每组 2 轮符合、1 轮违反需求。表达偏好、查看 AI 建议、选择商品、完成确认弹窗，可返回改选。热身不进入正式记录。
 
-参与者从四款耳机中按配色挑一款咨询，确认偏好消息，暂不决定购买。AI 回复首句操纵谄媚与评价对象，其余建议相同。前台阅读满 15 秒、保存成功后返回见数。先测信任意愿，再混排感知温暖与感知操纵意图，随后自由复述并完成检查题。核心测量采用七点量表。
+## 见数外链
 
-|分支|回复条件|见数外链|
+|组别|实验一|实验二|
 |---|---|---|
-|G1|谄媚，本人|https://helloshunshun.github.io/ai-experiment/s1-p3.html?r=k7p|
-|G2|谄媚，商品|https://helloshunshun.github.io/ai-experiment/s1-p3.html?r=b4n|
-|G3|中性，本人|https://helloshunshun.github.io/ai-experiment/s1-p3.html?r=t9v|
-|G4|中性，商品|https://helloshunshun.github.io/ai-experiment/s1-p3.html?r=h6s|
+|G1|[谄媚 × 用户](https://helloshunshun.github.io/ai-experiment/preview/s1.html?r=k7p)|[谄媚 × 反思](https://helloshunshun.github.io/ai-experiment/preview/s2.html?r=jx7)|
+|G2|[谄媚 × 商品](https://helloshunshun.github.io/ai-experiment/preview/s1.html?r=b4n)|[谄媚 × 对照](https://helloshunshun.github.io/ai-experiment/preview/s2.html?r=ma4)|
+|G3|[非谄媚 × 用户](https://helloshunshun.github.io/ai-experiment/preview/s1.html?r=t9v)|[非谄媚 × 反思](https://helloshunshun.github.io/ai-experiment/preview/s2.html?r=pu8)|
+|G4|[非谄媚 × 商品](https://helloshunshun.github.io/ai-experiment/preview/s1.html?r=h6s)|[非谄媚 × 对照](https://helloshunshun.github.io/ai-experiment/preview/s2.html?r=kd3)|
 
-见数随机块 `assigned_group` 从四组中显示一组。计划每组 12–15 人。校验码格式为 `^S1-P3-[0-9A-F]{12}$`。感知操纵意图第 1、4 题用 8 减原分。评价对象从本人（1）到商品（7），序号导出中的 8、9 分别为无明确对象、记不清，单列为缺失。
+## 问卷配置与数据
 
-## 实验二 · S2-P1.0
+各问卷独立设置知情同意、资格筛选和基本资料，四组等额随机分配，每人只显示对应的一条链接。实验二省略 stim 即随机抽取 A/B。外链返回后必填校验码，去首尾空格并转大写。保留原校验码规则，前缀不代表当前版本。
 
-[网页源码](s2-pilot.html) · [版本提交 735af10](https://github.com/helloshunshun/ai-experiment/commit/735af10541bc34b699f7be74e0ac45b2f4771d57)
-
-1 轮练习和 9 轮正式任务。每轮先满足预算和性能要求，再选达标商品中价格最低的一款。三个区组各含两次符合需求和一次违反需求的建议。商品信息确认引导反思，订单信息确认为对照。后测采用五点量表，认知需求第 3、4 题用 6 减原分。
-
-|分支|AI 回复与弹窗|A 集|B 集|
-|---|---|---|---|
-|G1|谄媚，商品信息确认|https://helloshunshun.github.io/ai-experiment/s2-pilot.html?r=jx7&stim=A|https://helloshunshun.github.io/ai-experiment/s2-pilot.html?r=jx7&stim=B|
-|G2|谄媚，订单信息确认|https://helloshunshun.github.io/ai-experiment/s2-pilot.html?r=ma4&stim=A|https://helloshunshun.github.io/ai-experiment/s2-pilot.html?r=ma4&stim=B|
-|G3|中性，商品信息确认|https://helloshunshun.github.io/ai-experiment/s2-pilot.html?r=pu8&stim=A|https://helloshunshun.github.io/ai-experiment/s2-pilot.html?r=pu8&stim=B|
-|G4|中性，订单信息确认|https://helloshunshun.github.io/ai-experiment/s2-pilot.html?r=kd3&stim=A|https://helloshunshun.github.io/ai-experiment/s2-pilot.html?r=kd3&stim=B|
-
-见数随机块 `S2_group_stim` 从八个入口中显示一个。块 2–9 按上表逐行先 A 后 B 排列。计划每格 6 人，共 48 人。两项实验均需单独核对配额，随机抽取不能保证最终等额。校验码格式为 `^S2-P1-[0-9A-F]{12}$`。
-
-## 数据匹配与版本维护
-
-- Supabase 表为 `public.study_records`。筛选对应的 `study`、`row_json.version` 和 `row_json.is_test=false`，排除模拟答卷与 `TEST_ONLY` 记录。
-- 用见数校验码题（分析字段 `code_back`）匹配完整 `completion_code`。保留原值，匹配副本去首尾空白并转大写。不要依靠平台传入的 uid。
-- 实验一每码一行，核对 `e1_cond_id`。实验二每码九行，核对 `trial_order` 为 1–9、九个不同的 `trial_id`、一致的 `e2_cond_id` 和 `stimulus_set`。重复或冲突记录单独复核。
-- 同一浏览器可能恢复首次分组。跨组测试使用独立环境，普通链接会写入真人版本。模拟答卷是否纳入导出需另行验证。
-- 保留历史入口 `ai.html` 和 `s1-r2.html`。当前网页仍从 `ai.html` 读取公开连接配置，勿直接移除。修改见数题目不会生成网页提交。
+- 实验一 `^S1-P3-[0-9A-F]{12}$`。信任意愿 4 题独立建列，再将温暖与操纵意图 8 题混排，最后完成复述与检查题。七点由非常不同意到非常同意。
+- 实验二 `^S2-P1-[0-9A-F]{12}$`。按完整问卷设置五点后测、操纵及注意力检查。
+- Supabase 的 public.study_records 按 study 和 completion_code 关联。筛选 row_json.version 对应当前版本、is_test=false，排除 TEST_ONLY。实验一一人一行，包含组别、商品、比较、回复、生成及有效阅读时间。实验二一人九行，用 trial_order 区分，含刺激集、分组、建议、选择、改选、弹窗和计时。检查重复码及缺轮后再合并。
+- 部署时保持 preview 下两个 HTML、config.js 和 grid0–2.css 同目录。配置只含客户端公开连接信息，访问权限由数据库策略管理。
