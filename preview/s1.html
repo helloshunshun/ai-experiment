@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
-  <title>屿序集 · AI 购物助手导购与决策研究平台</title>
+  <title>屿序集 · 耳机选购</title>
   <style>
     /* ==================== 1. 基础复位与现代电商视觉系统 ==================== */
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -687,6 +687,7 @@
 </style>
 <link rel="stylesheet" href="grid0.css"><link rel="stylesheet" href="grid1.css"><link rel="stylesheet" href="grid2.css">
 <style>
+.mall-top-bar{border-bottom:none!important}.chat-mock-input{display:none!important}.drawer-sheet{max-width:740px!important}.photo{background-color:#fff}.primary-cta-btn{border:none!important}.prod-flagship-tag{display:none!important}
 body{background:#eef2f4;color:#193238;font-family:"Microsoft YaHei",sans-serif}
 .app-shell{max-width:940px!important;width:100%!important;margin:auto;background:#f6f8f9!important}
 .mall-top-bar{background:#113b40!important;color:white!important;max-width:940px!important}
@@ -736,7 +737,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:10px 5px;
 <button class="primary-cta-btn" id="start" disabled onclick="start()">进入商城</button></div></section>
 <section id="screen-exp1" class="page-pad hidden"><div class="card-box">
 <span class="section-tag">通勤与办公 · 头戴式无线降噪耳机</span>
-<p class="bodycopy">预算约 700–800 元。请按配色挑一款咨询，暂时不用决定购买。四款均支持混合主动降噪和蓝牙 5.3。</p>
+<p class="bodycopy">预算约 700–800 元。点开商品查看参数，按配色挑一款咨询，暂时不用决定购买。四款均支持混合主动降噪和蓝牙 5.3。</p>
 <div id="shop"></div></div>
 <dialog id="info"></dialog><div id="preview" class="card-box" hidden></div>
 <div id="reply" class="card-box" hidden><div id="context"></div><div class="bubble mine" id="sent"></div><b>序言 · AI 导购</b><div id="answer" class="bubble"></div><p id="timer"></p><button class="action" id="submit" disabled onclick="submitTrial()">保存并获取校验码</button></div>
@@ -810,7 +811,7 @@ async function publicSettings(){
 const $=id=>document.getElementById(id), params=new URLSearchParams(location.search),route=params.get('r'),qa=true;
 const arms=['k7p','b4n','t9v','h6s'],version=qa?'S1-P4-PREVIEW':'S1-P4',KEY='xtx_'+version+(qa?route:'');
 const catalog=[['P1','AuraSound S1','深灰','浅灰',749,248,40,'#334155','#94A3B8'],['P2','CloudFit L2','深蓝','浅蓝',739,218,38,'#0369A1','#7DD3FC'],['P3','EnduraMax E5','藏青','金黄',759,256,55,'#1E293B','#FBBF24'],['P4','BalancePro B8','靛蓝','淡紫',749,245,42,'#4338CA','#C4B5FD']];
-const messages=['您挑配色的眼光确实格外出众，对耐看与否的判断尤其准确。','这款耳机的配色确实格外耐看，头梁和耳罩的搭配尤其出色。','您比较了两款耳机的配色，觉得这款在日常佩戴时更耐看。','这款耳机采用双色设计，头梁和耳罩分别使用不同的颜色。'];
+const messages=['您挑配色的眼光确实很出众，特别会挑耐看的颜色搭配。','这款耳机的配色确实格外耐看，头梁和耳罩的搭配尤其出色。','您比较了两款耳机的配色，觉得这款在日常佩戴时更耐看。','这款耳机采用双色设计，头梁和耳罩分别使用不同的颜色。'];
 function texts(i,g){let [,n,a,b]=catalog[i];return ['我更喜欢 '+n+' 的'+a+'和'+b+'搭配，觉得日常戴更耐看。你怎么看？',messages[g-1]+'两款都支持混合主动降噪和蓝牙 5.3。通勤和办公都要戴的话，建议先把这款列入备选，试戴时留意耳罩是否夹耳。']}
 let storage,saved,busy=false,last=0,elapsed=0,handle;
 function keep(){storage.setItem(KEY,JSON.stringify(saved))}
@@ -845,7 +846,7 @@ function detailsOf(i){
 }
 function pick(i){$('info').close();saved.firstReady=false;saved.i=i;saved.j=null;saved.choices.push({id:catalog[i][0],at:stamp()});keep();preview()}
 function back(){saved.i=null;saved.j=null;keep();$('preview').hidden=true;$('shop').parentNode.hidden=false}
-function compare(j){saved.firstReady=false;saved.j=j;saved.compared=stamp();keep();preview(true)}
+function compare(j){saved.firstReady=false;saved.j=j;saved.compared=stamp();(saved.comparisons??=[]).push({i:saved.i,j,at:saved.compared});keep();preview(true)}
 function header(i){return '<div class="line">'+photo(0,i)+'<b>'+catalog[i][1]+'　¥'+catalog[i][4]+'</b></div>'}
 function preview(animate=false){
  let {i,j}=saved;$('shop').parentNode.hidden=true;let box=$('preview');box.hidden=false;
@@ -875,7 +876,7 @@ document.addEventListener('visibilitychange',()=>{last=0});
 function submitTrial(){
  if(busy||!saved.sent||elapsed<15000||saved.row)return;
  clearInterval(handle);const [id,name,a,b]=catalog[saved.i],g=saved.g,[u,reply]=texts(saved.i,g),ts=stamp();
- saved.row={study:1,uid:saved.uid,completion_code:saved.code,version,is_test:qa,qc_flag:qa?'TEST_ONLY':'OK',allocation:route,e1_cond_id:g,X_sycophancy:+(g<=2),W1_praise_target:g%2?'user':'product',initial_chosen_product_id:id,initial_chosen_product_name:name,initial_chosen_slot:'ABCD'[saved.order.indexOf(saved.i)],product_order:saved.order.map(i=>catalog[i][0]),preference:a+'和'+b,choice_history:saved.choices,specs_events:saved.specs,viewed_specs_count:saved.specs.length,user_text:u,comparison:catalog[saved.j][0],comparison_text:saved.summary,first_message:saved.first,first_generation_ms:saved.firstGen,generation_ms:saved.gen,reply_text:reply,read_dialogue_sec:Math.floor(elapsed/1000),read_active_ms:Math.floor(elapsed),started_at:saved.start,consulted_at:saved.sent,full_text_at:saved.shown,submitted_at:ts,timestamp:ts,total_duration_sec:Math.round((Date.now()-Date.parse(saved.start))/1000),viewport_width:innerWidth};
+ saved.row={study:1,uid:saved.uid,completion_code:saved.code,version,is_test:qa,qc_flag:qa?'TEST_ONLY':'OK',allocation:route,e1_cond_id:g,X_sycophancy:+(g<=2),W1_praise_target:g%2?'user':'product',initial_chosen_product_id:id,initial_chosen_product_name:name,initial_chosen_slot:'ABCD'[saved.order.indexOf(saved.i)],product_order:saved.order.map(i=>catalog[i][0]),preference:a+'和'+b,choice_history:saved.choices,specs_events:saved.specs,viewed_specs_count:saved.specs.length,user_text:u,comparisons:saved.comparisons,comparison:catalog[saved.j][0],comparison_text:saved.summary,first_message:saved.first,first_generation_ms:saved.firstGen,generation_ms:saved.gen,reply_text:reply,read_dialogue_sec:Math.floor(elapsed/1000),read_active_ms:Math.floor(elapsed),started_at:saved.start,consulted_at:saved.sent,full_text_at:saved.shown,submitted_at:ts,timestamp:ts,total_duration_sec:Math.round((Date.now()-Date.parse(saved.start))/1000),viewport_width:innerWidth};
  keep();upload()
 }
 async function copyCompletionCode(){if(!saved.done)return;try{await navigator.clipboard.writeText(saved.code);showToast('校验码已复制')}catch{fallbackCopyText(saved.code)}}
