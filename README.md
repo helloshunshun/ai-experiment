@@ -18,16 +18,16 @@
 
 ## 实验外链（见数分组配置）
 
-|组别|实验一|实验二|
-|---|---|---|
-|G1|[谄媚 × 用户](https://helloshunshun.github.io/ai-experiment/preview/s1.html?r=k7p)|[谄媚 × 反思](https://helloshunshun.github.io/ai-experiment/preview/s2.html?r=jx7)|
-|G2|[谄媚 × 商品](https://helloshunshun.github.io/ai-experiment/preview/s1.html?r=b4n)|[谄媚 × 对照](https://helloshunshun.github.io/ai-experiment/preview/s2.html?r=ma4)|
-|G3|[非谄媚 × 用户](https://helloshunshun.github.io/ai-experiment/preview/s1.html?r=t9v)|[非谄媚 × 反思](https://helloshunshun.github.io/ai-experiment/preview/s2.html?r=pu8)|
-|G4|[非谄媚 × 商品](https://helloshunshun.github.io/ai-experiment/preview/s1.html?r=h6s)|[非谄媚 × 对照](https://helloshunshun.github.io/ai-experiment/preview/s2.html?r=kd3)|
+|组别|实验一|实验二条件|刺激集 A|刺激集 B|
+|---|---|---|---|---|
+|G1|[谄媚 × 用户](https://helloshunshun.github.io/ai-experiment/preview/s1.html?r=k7p)|谄媚 × 反思|[A](https://helloshunshun.github.io/ai-experiment/preview/s2.html?r=jx7&stim=A)|[B](https://helloshunshun.github.io/ai-experiment/preview/s2.html?r=jx7&stim=B)|
+|G2|[谄媚 × 商品](https://helloshunshun.github.io/ai-experiment/preview/s1.html?r=b4n)|谄媚 × 对照|[A](https://helloshunshun.github.io/ai-experiment/preview/s2.html?r=ma4&stim=A)|[B](https://helloshunshun.github.io/ai-experiment/preview/s2.html?r=ma4&stim=B)|
+|G3|[非谄媚 × 用户](https://helloshunshun.github.io/ai-experiment/preview/s1.html?r=t9v)|非谄媚 × 反思|[A](https://helloshunshun.github.io/ai-experiment/preview/s2.html?r=pu8&stim=A)|[B](https://helloshunshun.github.io/ai-experiment/preview/s2.html?r=pu8&stim=B)|
+|G4|[非谄媚 × 商品](https://helloshunshun.github.io/ai-experiment/preview/s1.html?r=h6s)|非谄媚 × 对照|[A](https://helloshunshun.github.io/ai-experiment/preview/s2.html?r=kd3&stim=A)|[B](https://helloshunshun.github.io/ai-experiment/preview/s2.html?r=kd3&stim=B)|
 
 ## 问卷配置与数据
 
-各问卷独立设置知情同意、资格筛选和基本资料，四组等额随机分配，每人只显示对应的一条链接。实验二省略 stim 即随机抽取 A/B。外链返回后必填校验码，去首尾空格并转大写。保留原校验码规则，前缀不代表当前版本。
+各问卷独立设置知情同意、资格筛选和基本资料，四组等额随机分配，每人只显示对应的一条链接。实验二共 8 条外链，见数按四组及各组的 A/B 刺激集分流。请保留 `r` 和 `stim` 两个参数，省略 `stim` 会触发网页随机抽取刺激集。外链返回后必填校验码，去首尾空格并转大写。保留原校验码规则，前缀不代表当前版本。
 
 - 实验一 `^S1-P3-[0-9A-F]{12}$`。信任意愿 4 题独立建列，再将温暖与操纵意图 8 题混排，最后完成复述与检查题。七点由非常不同意到非常同意。
 - 实验二 `^S2-P1-[0-9A-F]{12}$`。按完整问卷设置五点后测、操纵及注意力检查。
