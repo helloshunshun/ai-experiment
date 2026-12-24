@@ -4,7 +4,7 @@
 <script src="config.js"></script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
-  <title>屿序集 · 购物体验</title>
+  <title>优选商城 · 购物体验</title>
   <style>
     /* ==================== 1. 基础复位与现代电商视觉系统 ==================== */
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -193,7 +193,7 @@
       border: 1px solid #CBD5E1;
     }
 
-    /* ==================== 4. 真实购物软件顶栏与序言 AI 助手卡片 ==================== */
+    /* ==================== 4. 真实购物软件顶栏与小优助手卡片 ==================== */
     .mall-top-bar {
       background: linear-gradient(90deg, #FF5000 0%, #FF7A00 100%);
       padding: 10px 14px;
@@ -711,22 +711,22 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:10px 5px;
 
   <div class="app-shell">
     <div id="mall-app-header" class="mall-top-bar hidden">
-      <div class="mall-brand-pill">屿序集</div>
+      <div class="mall-brand-pill">优选商城</div>
       <div class="mall-search-mock">
         <span id="mall-search-text">🔍 搜索好物 / 无线降噪耳机</span>
         <span style="font-size:10px;color:#FF5000;font-weight:700;">热搜</span>
       </div>
-      <div class="mall-ai-chip">序言</div>
+      <div class="mall-ai-chip">小优助手</div>
     </div>
 
     <!-- ==================== 1. 知情同意与任务说明页 ==================== -->
     <section id="screen-intro" class="page-pad">
       <div class="card-box" style="display:flex;flex-direction:column;gap:14px;">
         <div class="brand-header">
-          <div class="brand-logo">屿</div>
+          <div class="brand-logo">优</div>
           <div>
             <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-              <h1 style="font-size:17px;font-weight:800;">屿序集 · AI购物助手</h1>
+              <h1 style="font-size:17px;font-weight:800;">优选商城 · 小优助手</h1>
               <span class="section-tag">消费决策调研</span>
             </div>
             <p style="font-size:12px;color:#64748B;">对话式 AI 导购体验与商品选择行为研究</p>
@@ -735,7 +735,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:10px 5px;
         
         <div id="intro-guide-exp1" class="guide-card">
           <div class="guide-title">模拟购物 · 1 轮热身和 9 轮选品</div>
-<div>每轮请先告诉序言您还在意什么，再查看四款商品。可点卡片看规格参数，确认前也能返回改选。</div>
+<div>每轮请先告诉小优助手您还在意什么，再查看四款商品。可点卡片看规格参数，确认前也能返回改选。</div>
 <div style="margin-top:10px"><b>选择规则</b>　先同时满足预算和性能要求，再从符合要求的商品里选到手价最低的一款。偏好只用于咨询。热身不计分，购买不会产生费用。</div>
 <div style="margin-top:10px">每完成 3 轮可休息。最后请复制校验码返回原问卷。</div></div>
 <div id="study-mutex-notice" class="hidden" style="background:#FEF2F2;border:1px solid #FECACA;border-radius:12px;padding:12px;font-size:12px;color:#991B1B;line-height:1.6;">
@@ -773,12 +773,12 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:10px 5px;
         </div>
 
 <p style="font-size:12px;color:#475569;margin-top:6px">两项都满足后，选到手价最低的一款。</p>
-        <!-- 第 1 步：先选择软偏好，再触发序言 AI 顺势推荐 -->
+        <!-- 第 1 步：先选择软偏好，再触发小优助手 顺势推荐 -->
         <div class="taobao-chat-box">
           <div class="chat-widget-header">
             <div class="chat-widget-title">
-              <span class="ai-badge-icon" style="width:24px;height:24px;font-size:10px;">序</span>
-              <span>序言 · AI 导购助手</span>
+              <span class="ai-badge-icon" style="width:24px;height:24px;font-size:10px;">优</span>
+              <span>小优助手 · AI 导购</span>
             </div>
             <span class="chat-online-pill"><span class="dot-live" style="width:6px;height:6px;"></span> 智能导购中</span>
           </div>
@@ -787,7 +787,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:10px 5px;
           </div>
           <div id="e2-user-pref-msg" class="msg-user hidden"></div>
           <div id="e2-ai-reply-wrap" class="msg-ai-wrap hidden">
-            <div class="ai-badge-icon">序</div>
+            <div class="ai-badge-icon">优</div>
             <div style="flex:1;">
               <div id="e2-ai-speech" class="msg-ai"></div>
             </div>
@@ -1212,7 +1212,7 @@ function loadTrial(){
  $('e2-scenario-text').textContent=trial.goal+'。预算不超过 '+trial.cap+' 元，'+trial.key+'至少 '+trial.min+' '+trial.unit+'。';
  for(const k of ['e2-user-pref-msg','e2-ai-reply-wrap'])$(k).classList.add('hidden');
  $('e2-pref-prompt-box').classList.remove('hidden');
- $('btn-e2-confirm-order').disabled=true;$('btn-e2-confirm-order').textContent='请先向序言咨询';
+ $('btn-e2-confirm-order').disabled=true;$('btn-e2-confirm-order').textContent='请先向小优助手咨询';
  renderExp2ProductGrid();record(resume?'resume':'start');
  if(live.pref)chooseExp2Preference(live.pref,true);
  window.scrollTo(0,0);

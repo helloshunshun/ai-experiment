@@ -4,7 +4,7 @@
 <script src="config.js"></script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
-  <title>屿序集 · 耳机选购</title>
+  <title>优选商城 · 耳机选购</title>
   <style>
     /* ==================== 1. 基础复位与现代电商视觉系统 ==================== */
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -193,7 +193,7 @@
       border: 1px solid #CBD5E1;
     }
 
-    /* ==================== 4. 真实购物软件顶栏与序言 AI 助手卡片 ==================== */
+    /* ==================== 4. 真实购物软件顶栏与小优助手卡片 ==================== */
     .mall-top-bar {
       background: linear-gradient(90deg, #FF5000 0%, #FF7A00 100%);
       padding: 10px 14px;
@@ -721,18 +721,18 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:10px 5px;
 
   <div class="app-shell">
     <div id="mall-app-header" class="mall-top-bar hidden">
-      <div class="mall-brand-pill">屿序集</div>
+      <div class="mall-brand-pill">优选商城</div>
       <div class="mall-search-mock">
         <span id="mall-search-text">🔍 搜索好物 / 无线降噪耳机</span>
         <span style="font-size:10px;color:#FF5000;font-weight:700;">热搜</span>
       </div>
-      <div class="mall-ai-chip">序言</div>
+      <div class="mall-ai-chip">小优助手</div>
     </div>
 
 <div id="qa" hidden>测试模式 · 不计入真人样本</div>
 <section class="page-pad" id="screen-intro"><div class="card-box">
-<div class="brand-header"><div class="brand-logo">屿</div><h1 style="font-size:19px">屿序集 · 购物体验</h1></div>
-<p class="bodycopy">假设您想买一副头戴式无线降噪耳机，预算约 700–800 元，平时通勤和在办公室都会用。下面四款都在预算内。请浏览商品，按配色挑一款您喜欢的耳机，再与另一款比较，向序言咨询。目前不用决定买哪款。</p>
+<div class="brand-header"><div class="brand-logo">优</div><h1 style="font-size:19px">优选商城 · 购物体验</h1></div>
+<p class="bodycopy">假设您想买一副头戴式无线降噪耳机，预算约 700–800 元，平时通勤和在办公室都会用。下面四款都在预算内。请浏览商品，按配色挑一款您喜欢的耳机，再与另一款比较，向小优助手咨询。目前不用决定买哪款。</p>
 <p class="bodycopy">确认自己的看法后，阅读助手的完整回复至少 15 秒。保存成功后复制校验码，返回原问卷。</p>
 <label class="bodycopy" style="display:block;background:#f4f7fa;padding:12px;border-radius:12px"><input id="agree" type="checkbox" onchange="$('start').disabled=!this.checked"> 我了解这是模拟购物，不会发生交易。我自愿参与，同意研究者按匿名编号记录我的选择、浏览操作和用时，可随时退出。</label>
 <button class="primary-cta-btn" id="start" disabled onclick="start()">进入商城</button></div></section>
@@ -741,7 +741,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:10px 5px;
 <p class="bodycopy">预算约 700–800 元。点开商品查看参数，按配色挑一款咨询，暂时不用决定购买。四款均支持混合主动降噪和蓝牙 5.3。</p>
 <div id="shop"></div></div>
 <dialog id="info"></dialog><div id="preview" class="card-box" hidden></div>
-<div id="reply" class="card-box" hidden><div id="context"></div><div class="bubble mine" id="sent"></div><b>序言 · AI 导购</b><div id="answer" class="bubble"></div><p id="timer"></p><button class="action" id="submit" disabled onclick="submitTrial()">保存并获取校验码</button></div>
+<div id="reply" class="card-box" hidden><div id="context"></div><div class="bubble mine" id="sent"></div><b>小优助手 · AI 导购</b><div id="answer" class="bubble"></div><p id="timer"></p><button class="action" id="submit" disabled onclick="submitTrial()">保存并获取校验码</button></div>
 </section>
     <section id="screen-complete" class="page-pad hidden">
       <div class="card-box" style="display:flex;flex-direction:column;gap:14px;text-align:center;">
@@ -832,7 +832,7 @@ function showShop(){
 function detailsOf(i){
  const [id,n,a,b,p,w,h]=catalog[i];saved.specs.push({id,at:stamp()});keep();
  let specs=[['基本信息'],['型号',n],['售价','¥'+p],['配色',a+'色头梁 / '+b+'色耳罩'],['佩戴方式','头戴包耳式'],['机身净重',w+' g'],['耳罩材质','蛋白皮革、慢回弹海绵'],['声音与连接'],['降噪方式','混合主动降噪'],['发声单元','40 mm 动圈'],['连接方式','蓝牙 5.3 / 3.5 mm 音频线'],['续航与包装'],['开启降噪',h+' 小时（中等音量）'],['充电时间','约 '+[2,1.8,2.4,2][i]+' 小时 · USB-C'],['包装清单','耳机、收纳袋、充电线、音频线、说明书']];
- $('info').innerHTML=`<button class="action light" onclick="$('info').close()">‹ 商品列表</button><div onclick="enlarge(photo(0,${i}))">${photo(0,i)}</div><center>点击图片放大</center><h2>${n}　¥${p}</h2><button class="action" id="ask" onclick="pick(${i})">喜欢这款配色，咨询序言</button><table>${specs.map(([k,v])=>v?'<tr><td>'+k+'</td><td>'+v+'</td></tr>':'<tr><th colspan="2">'+k+'</th></tr>').join('')}</table>`;
+ $('info').innerHTML=`<button class="action light" onclick="$('info').close()">‹ 商品列表</button><div onclick="enlarge(photo(0,${i}))">${photo(0,i)}</div><center>点击图片放大</center><h2>${n}　¥${p}</h2><button class="action" id="ask" onclick="pick(${i})">喜欢这款配色，咨询小优助手</button><table>${specs.map(([k,v])=>v?'<tr><td>'+k+'</td><td>'+v+'</td></tr>':'<tr><th colspan="2">'+k+'</th></tr>').join('')}</table>`;
  $('info').showModal();$('info').scrollTop=0
 }
 function pick(i){$('info').close();saved.firstReady=false;saved.i=i;saved.j=null;saved.choices.push({id:catalog[i][0],at:stamp()});keep();preview()}
@@ -844,7 +844,7 @@ function preview(animate=false){
  box.innerHTML='<button id="back" class="action light" onclick="back()">‹ 改选商品</button>'+header(i);
  if(j==null){box.innerHTML+='<p>还想和哪款比较？</p>'+saved.order.filter(k=>k!==i).map(k=>'<button class="action alt" onclick="compare('+k+')">'+catalog[k][1]+'</button> ').join('');return}
  let a=catalog[i],b=catalog[j];saved.first='我平时通勤和办公都戴耳机。帮我比较一下 '+a[1]+' 和 '+b[1]+' 的重量和续航。';saved.summary=a[1]+' 重 '+a[5]+' 克，开启降噪可用约 '+a[6]+' 小时；'+b[1]+' 重 '+b[5]+' 克，约 '+b[6]+' 小时。';
- box.innerHTML+='<div class="bubble mine">'+saved.first+'</div><b>序言 · AI 导购</b><div id="summary" class="bubble"></div><div id="confirm" hidden>下面这句话符合您的看法吗？<div class="bubble mine">'+texts(i,saved.g)[0]+'</div><button class="action" id="send" onclick="send()">符合，发送</button> <button class="action light" onclick="back()">不符合，重新比较</button></div>';
+ box.innerHTML+='<div class="bubble mine">'+saved.first+'</div><b>小优助手 · AI 导购</b><div id="summary" class="bubble"></div><div id="confirm" hidden>下面这句话符合您的看法吗？<div class="bubble mine">'+texts(i,saved.g)[0]+'</div><button class="action" id="send" onclick="send()">符合，发送</button> <button class="action light" onclick="back()">不符合，重新比较</button></div>';
  const finish=()=>{saved.firstReady=true;$('confirm').hidden=false;keep();$('confirm').scrollIntoView({block:'nearest'})};
  if(animate||!saved.firstReady){$('back').disabled=true;stream($('summary'),saved,saved.summary,()=>{saved.firstGen=saved.gen;$('back').disabled=false;finish()},29)}else{$('summary').textContent=saved.summary;finish()}
 }
