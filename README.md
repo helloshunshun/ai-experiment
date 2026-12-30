@@ -4,7 +4,7 @@
 
 [分组试用入口](https://helloshunshun.github.io/ai-experiment/pilot/) · [实验一 S1-P6](https://helloshunshun.github.io/ai-experiment/pilot/s1.html) · [实验二 S2-P5-9](https://helloshunshun.github.io/ai-experiment/pilot/s2.html)
 
-上面三条供体验。默认包含前后测，只存本浏览器。选择分组入口可另开新会话。旧版 preview 地址不用于本轮。
+上面三条供体验。仅购物及校验码，不含前后测，只存本浏览器。选择分组入口可另开新会话。旧版 preview 地址不用于本轮。
 
 ## 问卷分流
 

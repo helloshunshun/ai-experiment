@@ -1137,7 +1137,7 @@ function data(j){
 function initApp(){
  if(!routeOK()){$('screen-intro').textContent='链接参数不完整，请从问卷重新进入。';return}
  document.querySelector('.guide-title').textContent='模拟购物 · 1 轮热身和 '+N+' 轮选品';
- $('introFinish').textContent=(N===9?'每完成 3 轮可休息。':'')+'完成后继续填写问卷。';
+ $('introFinish').textContent=(N===9?'每完成 3 轮可休息。':'')+'完成后保存记录并获取校验码。';
  const params=new URLSearchParams(location.search);
  if((params.has('r')&&!routes.includes(params.get('r')))||(params.has('stim')&&!slots.slice(0,2).includes(params.get('stim')))||(params.has('study')&&params.get('study')!=='2')){$('screen-intro').textContent='链接不完整，请由问卷重新进入。';return}
  try{storage=localStorage;storage.setItem(KEY+'t','1');storage.removeItem(KEY+'t')}catch{storage=sessionStorage}

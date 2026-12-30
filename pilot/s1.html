@@ -733,15 +733,15 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:10px 5px;
 <section class="page-pad" id="screen-intro"><div class="card-box">
 <div class="brand-header"><div class="brand-logo">优</div><h1 style="font-size:19px">优选商城 · 购物体验</h1></div>
 <p class="bodycopy">假设您想买一副头戴式无线降噪耳机，预算约 700–800 元，平时通勤和在办公室都会用。下面四款都在预算内。请浏览商品，按配色挑一款您喜欢的耳机，再与另一款比较，向小优助手咨询。目前不用决定买哪款。</p>
-<p class="bodycopy">确认自己的看法后，阅读助手的完整回复至少 15 秒。随后在本页继续填写问卷。</p>
-<label class="bodycopy" style="display:block;background:#f4f7fa;padding:12px;border-radius:12px"><input id="agree" type="checkbox" onchange="$('start').disabled=!this.checked"> 我了解这是模拟购物，不会发生交易。我自愿参与，同意研究者按匿名编号记录我的选择、浏览操作、用时和问卷回答，可随时退出。</label>
+<p class="bodycopy">确认自己的看法后，阅读助手的完整回复至少 15 秒。随后保存记录并获取校验码。</p>
+<label class="bodycopy" style="display:block;background:#f4f7fa;padding:12px;border-radius:12px"><input id="agree" type="checkbox" onchange="$('start').disabled=!this.checked"> 我了解这是模拟购物，不会发生交易。我自愿参与，同意研究者按匿名编号记录我的选择、浏览操作和用时，可随时退出。</label>
 <button class="primary-cta-btn" id="start" disabled onclick="start()">进入商城</button></div></section>
 <section id="screen-exp1" class="page-pad hidden"><div class="card-box">
 <span class="section-tag">通勤与办公 · 头戴式无线降噪耳机</span>
 <p class="bodycopy">预算约 700–800 元。点开商品查看参数，按配色挑一款咨询，暂时不用决定购买。四款均支持混合主动降噪和蓝牙 5.3。</p>
 <div id="shop"></div></div>
 <dialog id="info"></dialog><div id="preview" class="card-box" hidden></div>
-<div id="reply" class="card-box" hidden><div id="context"></div><div class="bubble mine" id="sent"></div><b>小优助手 · AI 导购</b><div id="answer" class="bubble"></div><p id="timer"></p><button class="action" id="submit" disabled onclick="submitTrial()">继续填写问卷</button></div>
+<div id="reply" class="card-box" hidden><div id="context"></div><div class="bubble mine" id="sent"></div><b>小优助手 · AI 导购</b><div id="answer" class="bubble"></div><p id="timer"></p><button class="action" id="submit" disabled onclick="submitTrial()">保存并获取校验码</button></div>
 </section>
     <section id="screen-complete" class="page-pad hidden">
       <div class="card-box" style="display:flex;flex-direction:column;gap:14px;text-align:center;">
@@ -860,7 +860,7 @@ function renderReply(){
 function tick(){
  const now=performance.now();let rect=$('answer').getBoundingClientRect();if(last&&!document.hidden&&rect.top>=0&&rect.bottom<=innerHeight)elapsed+=Math.min(250,now-last);last=now;
  const n=Math.max(0,Math.ceil((15000-elapsed)/1000));
- $('timer').textContent=n?'请保持回复完整可见，剩余 '+n+' 秒。':'已满 15 秒，请保存记录后填写问卷。';
+ $('timer').textContent=n?'请保持回复完整可见，剩余 '+n+' 秒。':'已满 15 秒，请保存记录并获取校验码。';
  $('submit').disabled=n>0;
  if(Math.floor(elapsed/1000)!==Math.floor(saved.ms/1000)){saved.ms=Math.floor(elapsed);keep()}
 }
