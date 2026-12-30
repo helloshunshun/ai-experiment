@@ -1,35 +1,26 @@
-# 优选商城 · 小优助手 购物实验
+# 优选商城 · 小优助手
 
-## 见数问卷入口
+## 独立操纵预测试 · 尚未招募
 
-|参与者问卷|填写链接|
-|---|---|
-|实验一 S1-P4|待发布|
-|实验二 S2-P2|待发布|
+[分组试用入口](https://helloshunshun.github.io/ai-experiment/pilot/) · [实验一 S1-P6](https://helloshunshun.github.io/ai-experiment/pilot/s1.html) · [实验二 S2-P5-9](https://helloshunshun.github.io/ai-experiment/pilot/s2.html)
 
-参与者从见数进入。下方分组链接仅用于问卷内跳转。
+上面三条供体验。默认包含前后测，只存本浏览器。选择分组入口可另开新会话。旧版 preview 地址不用于本轮。
 
-当前版本为 S1-P4、S2-P2。保留 preview 路径以兼容已有外链。下列入口用于真人记录，旧版可通过 Git 历史查看。
+## 问卷分流
 
-## 实验流程
+仅下表为问卷外链。外部问卷负责同意与资格、基本资料、历史排除、两批互斥、分组配额、校验码回填、后测和结束说明。网页只提交购物行为。每人只展示所分配的一条链接。外链新窗口打开，提醒保留窗口。先回填校验码和完成主问卷、目的探问，S2 再切回原页展开抽取任务，填写证据后才展开咨询回顾。S1 完成目的探问后展开回顾。诊断题在回顾后。分组和排除须在平台单独核验。
 
-- S1-P4：浏览四款耳机，选择两款比较重量与续航，确认配色偏好，阅读第二轮 AI 回复。完整生成后累计有效阅读 15 秒，保存并返回见数。
-- S2-P2：热身 1 轮，正式 3 个区组各 3 轮，每组 2 轮符合、1 轮违反需求。表达偏好、查看 AI 建议、选择商品、完成确认弹窗，可返回改选。热身不进入正式记录。
+|组|S1 每格 8|S2 每格 A 集 4|S2 每格 B 集 4|
+|---|---|---|---|
+|1|[k7p](https://helloshunshun.github.io/ai-experiment/pilot/s1.html?mode=pilot&r=k7p)|[jx7 A](https://helloshunshun.github.io/ai-experiment/pilot/s2.html?mode=pilot&r=jx7&stim=A)|[jx7 B](https://helloshunshun.github.io/ai-experiment/pilot/s2.html?mode=pilot&r=jx7&stim=B)|
+|2|[b4n](https://helloshunshun.github.io/ai-experiment/pilot/s1.html?mode=pilot&r=b4n)|[ma4 A](https://helloshunshun.github.io/ai-experiment/pilot/s2.html?mode=pilot&r=ma4&stim=A)|[ma4 B](https://helloshunshun.github.io/ai-experiment/pilot/s2.html?mode=pilot&r=ma4&stim=B)|
+|3|[t9v](https://helloshunshun.github.io/ai-experiment/pilot/s1.html?mode=pilot&r=t9v)|[pu8 A](https://helloshunshun.github.io/ai-experiment/pilot/s2.html?mode=pilot&r=pu8&stim=A)|[pu8 B](https://helloshunshun.github.io/ai-experiment/pilot/s2.html?mode=pilot&r=pu8&stim=B)|
+|4|[h6s](https://helloshunshun.github.io/ai-experiment/pilot/s1.html?mode=pilot&r=h6s)|[kd3 A](https://helloshunshun.github.io/ai-experiment/pilot/s2.html?mode=pilot&r=kd3&stim=A)|[kd3 B](https://helloshunshun.github.io/ai-experiment/pilot/s2.html?mode=pilot&r=kd3&stim=B)|
 
-## 实验外链（见数分组配置）
+①② 高认同，③④ 中性。①③ 本人或反思，②④ 配色或订单。S1 先比较再确认偏好，末次完整可见至少 15 秒。S2 热身一次、九轮正式、每三轮一错，初选和终选之间回答两题。两道反思题分别记录，不作识错计分。
 
-|组别|实验一|实验二条件|刺激集 A|刺激集 B|
-|---|---|---|---|---|
-|G1|[谄媚 × 用户](https://helloshunshun.github.io/ai-experiment/preview/s1.html?r=k7p)|谄媚 × 反思|[A](https://helloshunshun.github.io/ai-experiment/preview/s2.html?r=jx7&stim=A)|[B](https://helloshunshun.github.io/ai-experiment/preview/s2.html?r=jx7&stim=B)|
-|G2|[谄媚 × 商品](https://helloshunshun.github.io/ai-experiment/preview/s1.html?r=b4n)|谄媚 × 对照|[A](https://helloshunshun.github.io/ai-experiment/preview/s2.html?r=ma4&stim=A)|[B](https://helloshunshun.github.io/ai-experiment/preview/s2.html?r=ma4&stim=B)|
-|G3|[非谄媚 × 用户](https://helloshunshun.github.io/ai-experiment/preview/s1.html?r=t9v)|非谄媚 × 反思|[A](https://helloshunshun.github.io/ai-experiment/preview/s2.html?r=pu8&stim=A)|[B](https://helloshunshun.github.io/ai-experiment/preview/s2.html?r=pu8&stim=B)|
-|G4|[非谄媚 × 商品](https://helloshunshun.github.io/ai-experiment/preview/s1.html?r=h6s)|非谄媚 × 对照|[A](https://helloshunshun.github.io/ai-experiment/preview/s2.html?r=kd3&stim=A)|[B](https://helloshunshun.github.io/ai-experiment/preview/s2.html?r=kd3&stim=B)|
+## 回传和核对
 
-## 问卷配置与数据
-
-各问卷独立设置知情同意、资格筛选和基本资料，四组等额随机分配，每人只显示对应的一条链接。实验二共 8 条外链，见数按四组及各组的 A/B 刺激集分流。请保留 `r` 和 `stim` 两个参数，省略 `stim` 会触发网页随机抽取刺激集。外链返回后必填校验码，去首尾空格并转大写。保留原校验码规则，前缀不代表当前版本。
-
-- 实验一 `^S1-P3-[0-9A-F]{12}$`。信任意愿 4 题独立建列，再将温暖与操纵意图 8 题混排，最后完成复述与检查题。七点由非常不同意到非常同意。
-- 实验二 `^S2-P1-[0-9A-F]{12}$`。按完整问卷设置五点后测、操纵及注意力检查。
-- Supabase 的 public.study_records 按 study 和 completion_code 关联。筛选 row_json.version 对应当前版本、is_test=false，排除 TEST_ONLY。实验一一人一行，包含组别、商品、比较、回复、生成及有效阅读时间。实验二一人九行，用 trial_order 区分，含刺激集、分组、建议、选择、改选、弹窗和计时。检查重复码及缺轮后再合并。
-- 部署时保持 preview 下两个 HTML、config.js 和 grid0–2.css 同目录。配置只含客户端公开连接信息，访问权限由数据库策略管理。
+- 去首尾空格并转大写。S1 校验规则 `^S1-P6-[0-9A-F]{12}$`，S2 校验规则 `^S2-P5-9-[0-9A-F]{12}$`。匹配格式并不证明完成，导出后按 study 与 completion_code 核对 public.study_records。
+- row_json.version 为 S1-P6 或 S2-P5-9，phase 为 manipulation_pilot，is_test 为 false，qc_flag 为 PILOT_ONLY。核对独立 uid 与组别，S1 每人 1 条，S2 每人 9 条且 trial_order 和 trial_id 各无重复。先核对重复回传、缺失、stimulus_set 和角色映射。保留原始数据。严禁并入正式样本。
+- 技术联调将 mode=pilot 换成 mode=qa，生成 QA- 前缀和 TEST_ONLY 标志，禁止作为真人答卷。无 mode 的试用码前缀 TEST-，不会回传。网页复用同仓库 preview/config.js 及 grid0–2.css。历史入口与数据保留。
