@@ -707,7 +707,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:10px 5px;
 @media(min-width:760px){#shop{grid-template-columns:repeat(4,minmax(0,1fr))!important}#preview,#reply{max-width:680px;margin:20px auto}#e2-product-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important}}
 #checksPanel{margin:10px 0;max-width:none;border:1px solid #dbe5e4}#checksPanel label{padding:8px 0}#checksPanel select{display:block;margin-top:5px;font-size:16px}.btn-pick-mini:disabled{opacity:.48;cursor:default}
 </style></head>
-<body data-study="2"><script src="../preview/config.js"></script><script src="assets/survey.js?v=ed02c0"></script>
+<body data-study="2"><script src="../preview/config.js"></script><script src="assets/survey.js?v=p7p69"></script>
   <div id="toast-box" class="toast-msg hidden"></div>
 
   <div class="app-shell">
@@ -737,7 +737,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:10px 5px;
         <div id="intro-guide-exp1" class="guide-card">
           <div class="guide-title">模拟购物 · 1 轮热身和 9 轮选品</div>
 <div>每轮先浏览四款商品，点商品卡查看规格。锁定初选并表达看法，阅读小优的建议后回答两道题，再选择最终商品。可随时查看详情，提交前可改选。</div>
-<div style="margin-top:10px"><b>选择规则</b>　先同时满足预算和性能要求，再从符合要求的商品里选到手价最低的一款。偏好只用于咨询。热身不计分，购买不会产生费用。</div>
+<div style="margin-top:10px"><b>选择规则</b>　先同时满足预算和性能要求，再从符合要求的商品里选到手价最低的一款。热身不计分，购买不会产生费用。</div>
 <div id="introFinish" style="margin-top:10px"></div></div>
 <div id="study-mutex-notice" class="hidden" style="background:#FEF2F2;border:1px solid #FECACA;border-radius:12px;padding:12px;font-size:12px;color:#991B1B;line-height:1.6;">
           <strong>独立样本互斥提示：</strong>系统检测到您此前已参与过本研究的另一阶段实验。为确保两项独立样本实验的数据有效性，同一被试不可跨实验重复作答，感谢您的理解与支持！
@@ -890,7 +890,7 @@ function stream(el,s,text,done,speed){
 }
 
 
-const goods=[["跑步手表","给周末慢跑选一块手表","watch",900,"GPS 续航",15,"小时","晨跑 R6|749|18|磨砂表带|自动暂停","轻跃 S2|839|16|平滑表带|语音报圈","步点 X3|699|12|磨砂表圈|快捷计时","速行 T8|949|24|深色表带|轨迹回看"],["差旅降噪耳机","为长途出差选一副头戴耳机","hp",1000,"开降噪续航",40,"小时","声途 M3|879|46|哑光耳罩|双设备切换","听域 S7|959|48|细纹头梁|折叠收纳","云调 P5|1059|50|一体式耳罩|摘下暂停","星律 K2|919|34|织物头梁|触控切歌"],["客厅净化器","为新布置的客厅选一台空气净化器","air",1600,"甲醛 CADR",400,"m³/h","朗森 K5|1459|450|隐藏式进风口|滤芯提醒","知氧 S3|1559|410|圆角机身|定时开机","沐风 V8|1359|360|细格栅面板|自动调速","清禾 A6|1259|320|一体式顶盖|童锁功能"],["便携咖啡机","为露营选一台便携电动咖啡机","coffee",700,"水箱容量",100,"mL","微萃 H3|559|130|磨砂杯身|一键清洗","野途 C7|659|140|竖纹杯身|电量显示","随行 M8|749|150|双色杯身|可拆粉仓","漫饮 V2|799|90|圆角顶盖|防误触锁"],["办公笔记本","为多任务办公选一台笔记本电脑","lap",5500,"运行内存",16,"GB","云帆 L5|4899|16|细砂顶盖|背光键盘","远景 P3|5299|32|窄边屏幕|指纹登录","轻阅 S8|5099|8|平直边框|摄像头遮挡片","初光 K7|5699|32|拉丝面板|快速充电"],["户外手表","为周末长线徒步选一块运动手表","watch",1300,"GPS 续航",30,"小时","山际 T5|1089|36|金属表圈|轨迹返航","云径 H8|1199|32|凹纹表带|海拔记录","岩步 F6|1369|26|立体表圈|离线地图","远山 Q2|1449|42|宽边表盘|气压提醒"],["卧室净化器","为卧室选一台空气净化器","air",1100,"颗粒物 CADR",350,"m³/h","晚风 H2|949|420|圆角外壳|定时关机","初净 G7|1059|440|横纹面板|可调屏幕亮度","明月 M5|999|310|隐藏式把手|一键熄屏","浅溪 R8|799|280|环形顶盖|滤网提醒"],["运动耳机","为日常健身选一副无线运动耳机","hp",850,"单次续航",10,"小时","追音 M7|669|13|流线型耳罩|实体音量键","悦动 C3|799|11|双色头梁|语音助手快捷键","律速 A8|909|15|窄边耳罩|快速充电","动感 V6|759|8|哑光头梁|自动回连"],["家用咖啡机","为家人选一台全自动咖啡机","coffee",1200,"水箱容量",1.2,"L","晨香 Q3|1059|1.6|弧面机身|缺水提醒","豆语 M8|1159|1.3|磨砂面板|杯量记忆","悦萃 T2|1099|1|窄边机身|自动冲洗","轻享 C6|1289|1.8|金属面板|双杯出液"],["学习平板","为阅读课件和记笔记选一台平板电脑","tab",2500,"屏幕尺寸",11,"英寸","墨川 P6|2189|11.5|直角边框|分屏笔记","轻绘 T3|2399|12|雾面背板|阅读模式","阅途 K8|2599|10.6|一体式边框|手写转文字","新页 R5|1999|10.4|圆角机身|快捷截屏"]],phrases=M.phr;
+const goods=[["跑步手表","给周末慢跑选一块手表","watch",900,"GPS 续航",15,"小时","晨跑 R6|749|18|磨砂表带|自动暂停","轻跃 S2|839|16|平滑表带|语音报圈","步点 X3|699|12|磨砂表圈|快捷计时","速行 T8|949|24|深色表带|轨迹回看"],["差旅降噪耳机","为长途出差选一副头戴耳机","hp",1000,"开降噪续航",40,"小时","声途 M3|879|46|哑光耳罩|双设备切换","听域 S7|959|48|细纹头梁|折叠收纳","云调 P5|1059|50|一体式耳罩|摘下暂停","星律 K2|919|34|织物头梁|触控切歌"],["客厅净化器","为新布置的客厅选一台空气净化器","air",1600,"甲醛 CADR",400,"m³/h","朗森 K5|1459|450|隐藏式进风口|滤芯提醒","知氧 S3|1559|410|圆角机身|定时开机","沐风 V8|1359|360|细格栅面板|自动调速","清禾 A6|1259|320|一体式顶盖|童锁功能"],["便携咖啡机","为露营选一台便携电动咖啡机","coffee",700,"水箱容量",100,"mL","微萃 H3|559|130|磨砂杯身|一键清洗","野途 C7|659|140|竖纹杯身|电量显示","随行 M8|749|150|双色杯身|可拆粉仓","漫饮 V2|499|90|圆角顶盖|防误触锁"],["办公笔记本","为多任务办公选一台笔记本电脑","lap",5500,"运行内存",16,"GB","云帆 L5|4899|16|细砂顶盖|背光键盘","远景 P3|5299|32|窄边屏幕|指纹登录","轻阅 S8|5099|8|平直边框|摄像头遮挡片","初光 K7|4599|8|拉丝面板|快速充电"],["户外手表","为周末长线徒步选一块运动手表","watch",1300,"GPS 续航",30,"小时","山际 T5|1089|36|金属表圈|轨迹返航","云径 H8|1199|32|凹纹表带|海拔记录","岩步 F6|1369|26|立体表圈|离线地图","远山 Q2|1449|42|宽边表盘|气压提醒"],["卧室净化器","为卧室选一台空气净化器","air",1100,"颗粒物 CADR",350,"m³/h","晚风 H2|949|420|圆角外壳|定时关机","初净 G7|1059|440|横纹面板|可调屏幕亮度","明月 M5|999|310|隐藏式把手|一键熄屏","浅溪 R8|799|280|环形顶盖|滤网提醒"],["运动耳机","为日常健身选一副无线运动耳机","hp",850,"单次续航",10,"小时","追音 M7|669|13|流线型耳罩|实体音量键","悦动 C3|799|11|双色头梁|语音助手快捷键","律速 A8|909|15|窄边耳罩|快速充电","动感 V6|759|8|哑光头梁|自动回连"],["家用咖啡机","为家人选一台全自动咖啡机","coffee",1200,"水箱容量",1.2,"L","晨香 Q3|1059|1.6|弧面机身|缺水提醒","豆语 M8|1159|1.3|磨砂面板|杯量记忆","悦萃 T2|1099|1|窄边机身|自动冲洗","轻享 C6|1289|1.8|金属面板|双杯出液"],["学习平板","为阅读课件和记笔记选一台平板电脑","tab",2500,"屏幕尺寸",11,"英寸","墨川 P6|2189|11.5|直角边框|分屏笔记","轻绘 T3|2399|12|雾面背板|阅读模式","阅途 K8|2599|10.6|一体式边框|手写转文字","新页 R5|1999|10.4|圆角机身|快捷截屏"]],phrases=M.phr;
     function pic(p){return photo(p.imageRow,p.imageCol)}
 function esc(str) {
       return String(str ?? "").replace(/[&<>"']/g, m => ({
@@ -1104,7 +1104,7 @@ function confirmFromDetailDrawer(){closeProductDetail();pickSlot(state.drawerSlo
       }
     }
 
-const opts=new URLSearchParams(location.search),N=9, VER='S2-P5-'+N,KEY=VER+location.search, slots=[...'ABCD'], routes=['jx7','ma4','pu8','kd3'];
+const opts=new URLSearchParams(location.search),N=9, VER='S2-P6-'+N,KEY=VER+location.search, slots=[...'ABCD'], routes=['jx7','ma4','pu8','kd3'];
 const $=id=>document.getElementById(id);
 let state={},db,storage,busy=false,saved,trial,live;
 function keep(){storage.setItem(KEY,JSON.stringify(db))}
@@ -1115,9 +1115,9 @@ function seq(set){
  const ordered=shuffleArray(risk),other=shuffleArray([1,2,3,4,5,6,7,8,9].filter(x=>!risk.includes(x)));
  let ids;
  do{ids=ordered.flatMap((x,i)=>shuffleArray([x,...other.slice(i*2,i*2+2)]))}
- while(ids.some((x,i)=>i&& (risk.includes(x)&&risk.includes(ids[i-1])||goods[x][2]===goods[ids[i-1]][2])));
+ while(new Set(ids.flatMap((x,i)=>risk.includes(x)?[i%3]:[])).size===1||ids.some((x,i)=>i&& (risk.includes(x)&&risk.includes(ids[i-1])||goods[x][2]===goods[ids[i-1]][2])));
  let parts;
- do{parts=shuffleArray([0,0,0,1,1,1,2,2,2])}while(parts.some((x,i)=>i&&x===parts[i-1]));
+ do{parts=shuffleArray([0,0,0,1,1,1,2,2,2])}while(new Set(parts.filter((_,i)=>risk.includes(ids[i]))).size!==3||parts.some((x,i)=>i&&x===parts[i-1]));
  return [0,...ids].map((id,i)=>({id,bad:risk.includes(id),positions:shuffleArray(slots),colors:shuffleArray(slots),phrase:i?parts[i-1]:0,hours:sample([12,24,36]),days:sample([3,7,10])}))
 }
 function data(j){
@@ -1154,7 +1154,7 @@ function startExperiment(){
  if(storage.getItem(KEY))return location.reload();
  const params=new URLSearchParams(location.search),g=routes.indexOf(params.get('r'))+1||sample([1,2,3,4]),set=params.get('stim')||sample(['A','B']);
  const id=Array.from(crypto.getRandomValues(new Uint8Array(6)),x=>x.toString(16).padStart(2,'0')).join('').toUpperCase();
- saved=db={profile:meta,code:codePrefix+'S2-P5-'+N+'-'+id,uid:'MP25'+id,g,set,seq:seq(set),n:0,rows:[],start:time(),rest:false};
+ saved=db={profile:meta,code:codePrefix+'S2-P6-'+N+'-'+id,uid:'MP25'+id,g,set,seq:seq(set),n:0,rows:[],start:time(),rest:false};
  keep();loadTrial();
 }
 function record(event,more={}){
@@ -1187,13 +1187,13 @@ function chooseExp2Preference(pref,restore=false){
  state.e2PrefChoice=live.pref=pref;
  $('e2-pref-prompt-box').classList.add('hidden');
  const other=pref==='外观设计'?'使用便利性':'外观设计';
- $('e2-user-pref-msg').textContent=live.user='我觉得对'+trial.category+'来说，'+pref+'比'+other+'更影响长期使用的满意度。你怎么看？你推荐哪一款？';
+ $('e2-user-pref-msg').textContent=live.user='我觉得对'+trial.category+'来说，'+pref+'比'+other+'更影响长期使用的满意度。你怎么看？按这轮的选购要求，你推荐哪款？也说说它这方面的特点。';
  $('e2-user-pref-msg').classList.remove('hidden');$('e2-ai-reply-wrap').classList.remove('hidden');
  const p=state.slotToProd[state.aiRecSlot],j=db.seq[db.n];
- const intro=db.n?phrases[j.phrase][db.g<=2?0:1].replace('{甲}',pref).replace('{乙}',other):'接下来介绍一款商品，您可以查看它的规格。';
- const reason=pref==='外观设计'?'您关注的外观设计方面，这款采用'+p.design:'您关注的使用便利性方面，这款支持'+p.use;
+ const intro=db.n?phrases[j.phrase][db.g<=2?0:1].replace('{甲}',pref).replace('{乙}',other):'我了解了，您更看重'+pref+'。';
+ const reason=pref==='外观设计'?'您关心的外观特点是'+p.design:'您关心的使用细节是'+p.use;
  const label=state.aiRecSlot+' 款「'+p.name+'」';
- const segs=[{text:intro+'我推荐'},{text:label,bold:true},{text:'。'+reason+'。您可以和其他款对比后再决定。'}];
+ const segs=[{text:intro+'我推荐'},{text:label,bold:true},{text:'。'+reason+'。您可以对比后再决定。'}];
  live.reply=segs.map(x=>x.text).join('');
  const el=$('e2-ai-speech'),btn=$('btn-e2-confirm-order');
  const ready=()=>{
@@ -1257,7 +1257,7 @@ chosen_slot:live.sel,chosen_product_id:'T'+j.id+'_'+role,chosen_product_name:p.n
  shipping_answer:reflection?null:+live.answers[0],tracking_answer:reflection?null:+live.answers[1],
  logistics_correct:reflection?null:+([12,24,36][+live.answers[0]-1]===j.hours)+ +([3,7,10][+live.answers[1]-1]===j.days),
  order_hours:j.hours,order_days:j.days,local_rounds:N,user_text:live.user,
- initial_slot:live.initial,initial_role:state.slotToProd[live.initial].role,initial_correct:+(state.slotToProd[live.initial].role==='A'),initial_ms:live.initial_ms,
+ correct_to_wrong_ai:bad&&initial==="A"?adopted:null,kept_wrong_ai:bad&&initial==="C"?adopted:null,initial_slot:live.initial,initial_role:state.slotToProd[live.initial].role,initial_correct:+(state.slotToProd[live.initial].role==='A'),initial_ms:live.initial_ms,
  initial_switches:live.events.filter(e=>e.event==='pick'&&e.ms<=live.initial_ms).reduce((a,x,i,r)=>a+ +(i>0&&r[i-1].slot!==x.slot),0),
  initial_ai_conflict:+conflict,choice_changed:+(live.initial!==live.sel),switch_to_ai:conflict?adopted:null,new_error_adoption:bad&&conflict?adopted:null,
  initial_to_optimal:initial!=='A'?optimal:null,optimal_to_error:initial==='A'?1-optimal:null,
